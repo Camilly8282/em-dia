@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DeliveryStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  key         String           @unique
+  module      String
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id")
+  permissionId String     @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  roleId       String     @map("role_id")
+  role         Role       @relation(fields: [roleId], references: [id])
+  active       Boolean    @default(true)
+  units        UserUnit[]
+  assigned     Delivery[] @relation("assignee")
+  created      Delivery[] @relation("creator")
+  history      DeliveryHistory[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Unit {
+  id          String     @id @default(uuid())
+  name        String
+  code        String     @unique
+  companyName String?    @map("company_name")
+  groupName   String?    @map("group_name")
+  address     String?
+  active      Boolean    @default(true)
+  users       UserUnit[]
+  deliveries  Delivery[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("units")
+}
+
+model UserUnit {
+  userId    String   @map("user_id")
+  unitId    String   @map("unit_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit      Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, unitId])
+  @@map("user_units")
+}
+
+model ObligationType {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+  active      Boolean    @default(true)
+  deliveries  Delivery[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("obligation_types")
+}
+
+model Delivery {
+  id               String            @id @default(uuid())
+  unitId           String            @map("unit_id")
+  obligationTypeId String            @map("obligation_type_id")
+  assigneeId       String?           @map("assignee_id")
+  competenceMonth  Int               @map("competence_month") @db.SmallInt
+  competenceYear   Int               @map("competence_year") @db.SmallInt
+  dueDate          DateTime          @map("due_date") @db.Date
+  forecastDate     DateTime?         @map("forecast_date") @db.Date
+  status           DeliveryStatus    @default(NOT_STARTED)
+  completedAt      DateTime?         @map("completed_at")
+  notes            String?
+  createdById      String            @map("created_by")
+  unit             Unit              @relation(fields: [unitId], references: [id])
+  obligationType   ObligationType    @relation(fields: [obligationTypeId], references: [id])
+  assignee         User?             @relation("assignee", fields: [assigneeId], references: [id])
+  createdBy        User              @relation("creator", fields: [createdById], references: [id])
+  history          DeliveryHistory[]
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  @@index([assigneeId, dueDate])
+  @@index([competenceYear, competenceMonth])
+  @@index([unitId, dueDate])
+  @@index([status, dueDate])
+  @@map("deliveries")
+}
+
+model DeliveryHistory {
+  id         String   @id @default(uuid())
+  deliveryId String   @map("delivery_id")
+  changedById String  @map("changed_by")
+  fieldName  String   @map("field_name")
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  changedBy  User     @relation(fields: [changedById], references: [id])
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("delivery_history")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?  @map("user_id")
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  details      Json?
+  ipAddress    String?  @map("ip_address")
+  user         User?    @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
