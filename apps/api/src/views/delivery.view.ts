@@ -23,6 +23,8 @@ export const DeliveryView = {
       completedAt: d.completedAt?.toISOString() ?? null,
       notes: d.notes,
       updatedAt: d.updatedAt.toISOString(),
+      /** Quem fez a última alteração (status, previsão, observação ou responsável). */
+      lastUpdate: d.history[0] ? { by: d.history[0].changedBy, at: d.history[0].createdAt.toISOString() } : null,
     };
   },
 

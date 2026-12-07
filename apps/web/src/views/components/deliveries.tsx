@@ -12,23 +12,44 @@ import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
 import { competenceLabel, dueText, fmtDateKey, STATUS_LABEL } from '../../models/labels';
 import type { Competence, Delivery, DeliveryStatus, DeliverySummary } from '../../models/types';
+import { STATE_COLOR, STATUS_BG, STATUS_COLOR } from './panel';
 
-const STATUS_STYLE: Record<DeliveryStatus, { color: string; icon: ReactNode }> = {
-  NOT_STARTED: { color: 'default', icon: <MinusCircleOutlined /> },
-  IN_PROGRESS: { color: 'processing', icon: <SyncOutlined /> },
-  COMPLETED: { color: 'success', icon: <CheckCircleOutlined /> },
+const STATUS_ICON: Record<DeliveryStatus, ReactNode> = {
+  NOT_STARTED: <MinusCircleOutlined />,
+  IN_PROGRESS: <SyncOutlined />,
+  COMPLETED: <CheckCircleOutlined />,
 };
 
-/** Status com ícone + texto (não depende só da cor). "Atrasada" é condição calculada, exibida à parte. */
+/** Pílula de status: verde concluída, amarela em andamento, vermelha pendente (com ícone e texto, não só cor). */
+export function StatusPill({ status }: { status: DeliveryStatus }) {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        padding: '1px 10px',
+        borderRadius: 999,
+        fontSize: 12,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color: STATUS_COLOR[status],
+        background: STATUS_BG[status],
+        border: `1px solid ${STATUS_COLOR[status]}33`,
+      }}
+    >
+      {STATUS_ICON[status]} {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+/** Status com ícone + texto. "Atrasada" é condição calculada, exibida à parte. */
 export function StatusBadge({ status, overdue }: { status: DeliveryStatus; overdue?: boolean }) {
-  const s = STATUS_STYLE[status];
   return (
     <Space size={4} wrap>
-      <Tag color={s.color} icon={s.icon} style={{ marginInlineEnd: 0 }}>
-        {STATUS_LABEL[status]}
-      </Tag>
+      <StatusPill status={status} />
       {overdue && (
-        <Tag color="error" icon={<ExclamationCircleOutlined />} style={{ marginInlineEnd: 0 }}>
+        <Tag color={STATE_COLOR.overdue} icon={<ExclamationCircleOutlined />} style={{ marginInlineEnd: 0 }}>
           Atrasada
         </Tag>
       )}

@@ -1,4 +1,5 @@
 import {
+  AppstoreOutlined,
   CalendarOutlined,
   CheckOutlined,
   DownOutlined,
@@ -7,6 +8,7 @@ import {
   RightOutlined,
   SearchOutlined,
   ThunderboltOutlined,
+  UnorderedListOutlined,
   UserSwitchOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
@@ -27,6 +29,7 @@ import {
   Modal,
   Pagination,
   Row,
+  Segmented,
   Select,
   Skeleton,
   Space,
@@ -63,12 +66,13 @@ import {
   StatTile,
   weekdayShort,
 } from '../components/panel';
+import { ObligationTables } from '../components/obligationTable';
 import { UpdateDeliveryDialog } from '../components/UpdateDeliveryDialog';
 
 const LIST_STATUS_LABEL: Record<ListStatus, string> = {
   OVERDUE: 'Atrasado',
   DUE_SOON: 'Vence nos próximos 7 dias',
-  NOT_STARTED: 'Não iniciado',
+  NOT_STARTED: 'Pendente',
   IN_PROGRESS: 'Em andamento',
   COMPLETED: 'Concluído',
 };
@@ -82,7 +86,18 @@ const dueIn = (days: number) =>
 /** Painel da coordenação: o mês de vencimento inteiro, do resumo à tabela com ação em massa. */
 export function PanelPage() {
   const c = usePanelController();
-  const { can } = useAuthController();
+  const { can, user } = useAuthController();
+  const [view, setView] = useState<'obligation' | 'list'>(() =>
+    localStorage.getItem('emdia.painel.visao') === 'lista' ? 'list' : 'obligation',
+  );
+  const changeView = (v: 'obligation' | 'list') => {
+    localStorage.setItem('emdia.painel.visao', v === 'list' ? 'lista' : 'obrigacao');
+    setView(v);
+  };
+  /** Espelho visual da regra da API (quem decide é o backend). */
+  const canEditDelivery = (d: PanelDelivery) =>
+    can('deliveries.update') &&
+    (d.assignee?.id === user?.id || (can('deliveries.view_all') && !!user?.unitIds.includes(d.unit.id)));
   const { message, modal } = App.useApp();
   const screens = Grid.useBreakpoint();
   const tableRef = useRef<HTMLDivElement>(null);
@@ -203,7 +218,7 @@ export function PanelPage() {
                 items={[
                   { color: STATE_COLOR.completed, label: 'Concluídas', value: t.completed },
                   { color: STATE_COLOR.inProgress, label: 'Em andamento', value: t.inProgress },
-                  { color: '#c9cfdc', label: 'Não iniciadas', value: t.notStarted },
+                  { color: STATE_COLOR.notStarted, label: 'Pendentes', value: t.notStarted },
                 ]}
               />
               <Button type="link" size="small" style={{ padding: 0 }} onClick={() => focus({ status: 'COMPLETED' })}>
@@ -326,7 +341,7 @@ export function PanelPage() {
                   items={[
                     { color: STATE_COLOR.completed, label: 'Concluídas' },
                     { color: STATE_COLOR.inProgress, label: 'Em andamento' },
-                    { color: '#c9cfdc', label: 'Não iniciadas' },
+                    { color: STATE_COLOR.notStarted, label: 'Pendentes' },
                   ]}
                 />
               }
@@ -367,7 +382,23 @@ export function PanelPage() {
       <div ref={tableRef} style={{ scrollMarginTop: 120 }}>
         <Card styles={{ body: { padding: 0 } }}>
           <div style={{ padding: '18px 24px 12px' }}>
-            <SectionTitle extra={list && <span>{plural(list.total, 'entrega', 'entregas')}</span>}>Entregas</SectionTitle>
+            <SectionTitle
+              extra={
+                <Space wrap>
+                  {list && <span>{plural(list.total, 'entrega', 'entregas')}</span>}
+                  <Segmented<'obligation' | 'list'>
+                    value={view}
+                    onChange={changeView}
+                    options={[
+                      { value: 'obligation', label: 'Por obrigação', icon: <AppstoreOutlined /> },
+                      { value: 'list', label: 'Lista', icon: <UnorderedListOutlined /> },
+                    ]}
+                  />
+                </Space>
+              }
+            >
+              Entregas
+            </SectionTitle>
             <Row gutter={[12, 12]}>
               <Col xs={24}>
                 <Input
@@ -417,7 +448,16 @@ export function PanelPage() {
                   Selecionar todas as pendentes da lista ({list.pendingIds.length})
                 </label>
               )}
-              {list.items.map((d) => (
+              {view === 'obligation' ? (
+                <ObligationTables
+                  items={list.items}
+                  canEdit={canEditDelivery}
+                  selectable={can('deliveries.update') || can('deliveries.assign')}
+                  selected={selected}
+                  onSelectionChange={setSelected}
+                  onOpen={setOpen}
+                />
+              ) : list.items.map((d) => (
                 <DeliveryLine
                   key={d.id}
                   d={d}

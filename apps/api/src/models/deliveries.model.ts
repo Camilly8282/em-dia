@@ -27,6 +27,12 @@ const include = {
   unit: { select: { id: true, code: true, name: true } },
   obligationType: { select: { id: true, name: true } },
   assignee: { select: { id: true, name: true } },
+  /** Última alteração (quem atualizou e quando), para mostrar na tela. */
+  history: {
+    take: 1,
+    orderBy: { createdAt: 'desc' },
+    select: { createdAt: true, changedBy: { select: { id: true, name: true } } },
+  },
 } satisfies Prisma.DeliveryInclude;
 
 export type DeliveryWithRelations = Prisma.DeliveryGetPayload<{ include: typeof include }>;
@@ -136,12 +142,12 @@ export class DeliveriesModel {
     }
     if (!history.length) return before;
 
-    const [updated] = await this.prisma.$transaction([
-      this.prisma.delivery.update({ where: { id }, data, include }),
-      this.prisma.deliveryHistory.createMany({
-        data: history.map((h) => ({ ...h, deliveryId: id, changedById: actor.id })),
-      }),
-    ]);
+    // Histórico gravado junto com a alteração (mesma operação), para a resposta já vir com "atualizado por".
+    const updated = await this.prisma.delivery.update({
+      where: { id },
+      data: { ...data, history: { createMany: { data: history.map((h) => ({ ...h, changedById: actor.id })) } } },
+      include,
+    });
     return updated;
   }
 

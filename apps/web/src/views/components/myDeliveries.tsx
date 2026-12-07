@@ -40,7 +40,7 @@ export function MySummary({
             items={[
               { color: STATE_COLOR.completed, label: 'Concluídas', value: summary.completed },
               { color: STATE_COLOR.inProgress, label: 'Em andamento', value: inProgress },
-              { color: '#c5cbd8', label: 'Não iniciadas', value: summary.total - summary.completed - inProgress },
+              { color: STATE_COLOR.notStarted, label: 'Pendentes', value: summary.total - summary.completed - inProgress },
             ]}
           />
         </Card>
@@ -193,6 +193,16 @@ function DeliveryRow({
           {d.forecastDate && <> · previsão {dayjs(d.forecastDate).format('DD/MM')}</>}
           {showAssignee && <> · {d.assignee?.name ?? 'sem responsável'}</>}
         </Typography.Text>
+        {d.notes && (
+          <Typography.Paragraph ellipsis={{ rows: 2, tooltip: d.notes }} style={{ margin: '2px 0 0', fontSize: 13 }}>
+            Obs.: {d.notes}
+          </Typography.Paragraph>
+        )}
+        {d.lastUpdate && (
+          <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+            Atualizado por {d.lastUpdate.by.name} em {dayjs(d.lastUpdate.at).format('DD/MM [às] HH:mm')}
+          </Typography.Text>
+        )}
       </button>
       <DueHint delivery={d} />
       <StatusBadge status={d.status} overdue={false} />

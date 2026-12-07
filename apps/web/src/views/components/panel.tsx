@@ -4,13 +4,17 @@ import dayjs from 'dayjs';
 import type { CSSProperties, ReactNode } from 'react';
 import { BRAND } from '../brand';
 
+/** Status: verde = concluída, amarelo = em andamento, vermelho = pendente (sempre com texto e ícone). */
+export const STATUS_COLOR = { COMPLETED: '#16a34a', IN_PROGRESS: '#ca8a04', NOT_STARTED: '#dc2626' } as const;
+export const STATUS_BG = { COMPLETED: '#dcfce7', IN_PROGRESS: '#fef9c3', NOT_STARTED: '#fee2e2' } as const;
+
 /** Cores dos estados (mesma lógica do modelo: concluídas / em andamento / não iniciadas / atraso). */
 export const STATE_COLOR = {
-  completed: BRAND.navy,
-  inProgress: '#4f6bed',
-  notStarted: '#e3e7f0',
-  overdue: '#c2410c',
-  overdueBg: '#fff3ec',
+  completed: '#16a34a',
+  inProgress: '#eab308',
+  notStarted: '#fca5a5',
+  overdue: '#b91c1c',
+  overdueBg: '#fef2f2',
   weekend: '#eef0f5',
 } as const;
 

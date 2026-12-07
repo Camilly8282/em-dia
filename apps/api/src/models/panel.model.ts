@@ -68,6 +68,12 @@ export const panelInclude = {
   },
   obligationType: { select: { id: true, name: true } },
   assignee: { select: { id: true, name: true } },
+  /** Última alteração (quem atualizou e quando), para mostrar na tela. */
+  history: {
+    take: 1,
+    orderBy: { createdAt: 'desc' },
+    select: { createdAt: true, changedBy: { select: { id: true, name: true } } },
+  },
 } satisfies Prisma.DeliveryInclude;
 
 export type PanelDelivery = Prisma.DeliveryGetPayload<{ include: typeof panelInclude }>;

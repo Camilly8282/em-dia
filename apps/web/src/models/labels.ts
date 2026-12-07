@@ -62,7 +62,7 @@ export const fmtDateTime = (iso: string) => dayjs(iso).format('DD/MM/YYYY HH:mm'
 export const fmtDate = (iso: string) => dayjs(iso).format('DD/MM/YYYY');
 
 export const STATUS_LABEL: Record<DeliveryStatus, string> = {
-  NOT_STARTED: 'Não iniciada',
+  NOT_STARTED: 'Pendente',
   IN_PROGRESS: 'Em andamento',
   COMPLETED: 'Concluída',
 };

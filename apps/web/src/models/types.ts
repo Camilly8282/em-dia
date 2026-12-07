@@ -190,6 +190,8 @@ export interface Delivery {
   completedAt: string | null;
   notes: string | null;
   updatedAt: string;
+  /** Quem fez a última alteração e quando (nulo se nunca foi alterada). */
+  lastUpdate: { by: { id: string; name: string }; at: string } | null;
 }
 
 export interface DeliverySummary {
