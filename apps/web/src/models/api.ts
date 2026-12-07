@@ -2,6 +2,9 @@ import { http, json, qs } from './http';
 import type {
   AdminSummary,
   AuditLog,
+  ClientInput,
+  ClientTree,
+  CompanyInput,
   Delivery,
   DeliveryHistoryEntry,
   DeliveryUpdate,
@@ -11,8 +14,8 @@ import type {
   ObligationTypeInput,
   Page,
   Permission,
+  ResponsibleOption,
   Role,
-  Unit,
   UnitInput,
   UnitOption,
   User,
@@ -39,11 +42,22 @@ export const UsersApi = {
 };
 
 export const UnitsApi = {
-  list: (q: Q) => http<Page<Unit>>(`/admin/units${qs(q)}`),
   options: () => http<UnitOption[]>('/admin/units/options'),
-  create: (b: UnitInput) => http<Unit>('/admin/units', json('POST', b)),
-  update: (id: string, b: UnitInput) => http<Unit>(`/admin/units/${id}`, json('PATCH', b)),
-  setStatus: (id: string, active: boolean) => http<Unit>(`/admin/units/${id}/status`, json('PATCH', { active })),
+  responsibleOptions: () => http<ResponsibleOption[]>('/admin/units/responsible-options'),
+  create: (b: UnitInput) => http<unknown>('/admin/units', json('POST', b)),
+  update: (id: string, b: UnitInput) => http<unknown>(`/admin/units/${id}`, json('PATCH', b)),
+  setStatus: (id: string, active: boolean) => http<unknown>(`/admin/units/${id}/status`, json('PATCH', { active })),
+};
+
+export const ClientsApi = {
+  tree: (q: Q) => http<ClientTree[]>(`/admin/clients/tree${qs(q)}`),
+  create: (b: ClientInput) => http<unknown>('/admin/clients', json('POST', b)),
+  update: (id: string, b: ClientInput) => http<unknown>(`/admin/clients/${id}`, json('PATCH', b)),
+  setStatus: (id: string, active: boolean) => http<unknown>(`/admin/clients/${id}/status`, json('PATCH', { active })),
+  createCompany: (b: CompanyInput) => http<unknown>('/admin/companies', json('POST', b)),
+  updateCompany: (id: string, b: CompanyInput) => http<unknown>(`/admin/companies/${id}`, json('PATCH', b)),
+  setCompanyStatus: (id: string, active: boolean) =>
+    http<unknown>(`/admin/companies/${id}/status`, json('PATCH', { active })),
 };
 
 export const RolesApi = {

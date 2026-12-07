@@ -20,7 +20,11 @@ export interface UnitOption {
   id: string;
   code: string;
   name: string;
+  cnpj: string | null;
   active: boolean;
+  /** Para agrupar os selects por cliente. */
+  clientName: string | null;
+  companyName: string | null;
 }
 
 export interface User {
@@ -43,20 +47,72 @@ export interface UserInput {
   unitIds: string[];
 }
 
-export interface Unit {
+export type TaxRegime = 'SIMPLES_NACIONAL' | 'LUCRO_PRESUMIDO' | 'LUCRO_REAL';
+export type UnitKind = 'HEADQUARTERS' | 'BRANCH' | 'DISTRIBUTION_CENTER';
+
+/** Estabelecimento (CNPJ completo) de uma empresa cliente. */
+export interface TreeUnit {
   id: string;
   code: string;
   name: string;
-  companyName: string | null;
-  groupName: string | null;
+  cnpj: string | null;
+  kind: UnitKind;
+  responsible: { id: string; name: string } | null;
   address: string | null;
   active: boolean;
   usersCount: number;
   deliveriesCount: number;
-  updatedAt: string;
 }
 
-export type UnitInput = Pick<Unit, 'code' | 'name' | 'companyName' | 'groupName' | 'address'>;
+export interface TreeCompany {
+  id: string;
+  legalName: string;
+  tradeName: string | null;
+  /** Raiz do CNPJ (8 posições); nula = "CNPJ a cadastrar". */
+  cnpjRoot: string | null;
+  taxRegime: TaxRegime;
+  active: boolean;
+  units: TreeUnit[];
+}
+
+/** Cliente do escritório com empresas e estabelecimentos (tela Clientes e CNPJs). */
+export interface ClientTree {
+  id: string;
+  name: string;
+  notes: string | null;
+  active: boolean;
+  companies: TreeCompany[];
+  unitsCount: number;
+}
+
+export interface ClientInput {
+  name: string;
+  notes?: string | null;
+}
+
+export interface CompanyInput {
+  clientId: string;
+  legalName: string;
+  tradeName?: string | null;
+  cnpjRoot?: string | null;
+  taxRegime: TaxRegime;
+}
+
+export interface UnitInput {
+  companyId: string;
+  code: string;
+  name: string;
+  cnpj?: string | null;
+  kind: UnitKind;
+  responsibleId?: string | null;
+  address?: string | null;
+}
+
+export interface ResponsibleOption {
+  id: string;
+  name: string;
+  role: string;
+}
 
 export interface Role {
   id: string;

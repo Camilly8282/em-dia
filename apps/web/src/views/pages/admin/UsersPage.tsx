@@ -6,7 +6,7 @@ import { useRolesController, useUnitOptions, useUsersController } from '../../..
 import { useAuthController } from '../../../controllers/useAuthController';
 import { useDebounced } from '../../../controllers/useDebounced';
 import { roleLabel } from '../../../models/labels';
-import type { User, UserInput } from '../../../models/types';
+import type { UnitOption, User, UserInput } from '../../../models/types';
 import { ActiveTag, PageHeader, QueryError, TemporaryPasswordModal } from '../../components/common';
 import { Can } from '../../components/guards';
 
@@ -67,7 +67,7 @@ export function UsersPage() {
     },
     { title: 'Perfil', key: 'role', render: (_, u) => <Tag color="blue">{roleLabel(u.role.name)}</Tag>, width: 160 },
     {
-      title: 'Filiais autorizadas',
+      title: 'Estabelecimentos',
       key: 'units',
       responsive: ['md'],
       render: (_, u) =>
@@ -146,7 +146,7 @@ export function UsersPage() {
     <>
       <PageHeader
         title="Usuários"
-        subtitle="Quem acessa o sistema, com qual perfil e em quais filiais"
+        subtitle="Quem acessa o sistema, com qual perfil e em quais estabelecimentos (CNPJs)"
         extra={
           can('users.create') && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>
@@ -177,10 +177,10 @@ export function UsersPage() {
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Filial"
+            placeholder="Estabelecimento"
             value={unitId}
             onChange={(v) => resetFilters(() => setUnitId(v))}
-            options={units.data?.map((u) => ({ value: u.id, label: `${u.code} · ${u.name}` }))}
+            options={units.data?.map((u) => ({ value: u.id, label: unitLabel(u) }))}
             style={{ flex: '1 1 200px', maxWidth: 260 }}
           />
           <Select
@@ -220,7 +220,7 @@ export function UsersPage() {
         editing={editing}
         onClose={() => setEditing(null)}
         roles={roles.list.data?.map((r) => ({ value: r.id, label: roleLabel(r.name) })) ?? []}
-        units={units.data?.map((u) => ({ value: u.id, label: `${u.code} · ${u.name}${u.active ? '' : ' (inativa)'}` })) ?? []}
+        units={units.data?.map((u) => ({ value: u.id, label: `${unitLabel(u)}${u.active ? '' : ' (inativo)'}` })) ?? []}
         saving={ctl.create.isPending || ctl.update.isPending}
         onSubmit={async (values) => {
           try {
@@ -298,24 +298,24 @@ function UserFormModal({
         </Form.Item>
         <Form.Item
           name="unitIds"
-          label="Filiais autorizadas"
-          extra="O usuário só verá entregas destas filiais."
+          label="Estabelecimentos autorizados"
+          extra="O usuário só verá entregas destes CNPJs. Quem é responsável por um estabelecimento ganha acesso a ele automaticamente."
         >
           <Select
             mode="multiple"
             allowClear
             options={units}
             optionFilterProp="label"
-            placeholder="Selecione as filiais"
+            placeholder="Selecione os estabelecimentos"
             maxTagCount="responsive"
             popupRender={(menu) => (
               <>
                 <Space style={{ padding: '4px 8px' }}>
                   <Button size="small" onClick={() => form.setFieldValue('unitIds', units.map((u) => u.value))}>
-                    Todas
+                    Todos
                   </Button>
                   <Button size="small" onClick={() => form.setFieldValue('unitIds', [])}>
-                    Nenhuma
+                    Nenhum
                   </Button>
                 </Space>
                 {menu}
@@ -331,4 +331,9 @@ function UserFormModal({
       </Form>
     </Modal>
   );
+}
+
+/** "F001 · Matriz Centro — Grupo Exemplo": o cliente ajuda a achar o CNPJ certo na busca. */
+function unitLabel(u: UnitOption) {
+  return `${u.code} · ${u.name}${u.clientName ? ` — ${u.clientName}` : ''}`;
 }

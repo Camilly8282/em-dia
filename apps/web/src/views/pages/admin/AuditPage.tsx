@@ -137,7 +137,7 @@ const FIELD_LABEL: Record<string, string> = {
   name: 'Nome',
   email: 'E-mail',
   role: 'Perfil',
-  unitIds: 'Filiais',
+  unitIds: 'Estabelecimentos',
   code: 'Código',
   companyName: 'Empresa',
   groupName: 'Grupo',

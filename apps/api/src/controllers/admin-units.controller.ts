@@ -22,6 +22,7 @@ const optionalText = (max: number) =>
     .transform((v) => (v ? v : null));
 
 const UnitBody = z.object({
+  companyId: z.uuid('Escolha a empresa'),
   code: z
     .string()
     .trim()
@@ -29,8 +30,9 @@ const UnitBody = z.object({
     .max(20)
     .transform((c) => c.toUpperCase()),
   name: z.string().trim().min(2, 'Informe o nome').max(120),
-  companyName: optionalText(160),
-  groupName: optionalText(120),
+  cnpj: optionalText(20),
+  kind: z.enum(['HEADQUARTERS', 'BRANCH', 'DISTRIBUTION_CENTER']).default('BRANCH'),
+  responsibleId: z.uuid().nullish().transform((v) => v ?? null),
   address: optionalText(255),
 });
 
@@ -52,6 +54,13 @@ export class AdminUnitsController {
   @RequireAnyPermission('units.view', 'users.view')
   options() {
     return this.units.options();
+  }
+
+  /** Usuários ativos que podem ser responsáveis por um estabelecimento. */
+  @Get('responsible-options')
+  @RequireAnyPermission('units.create', 'units.update')
+  async responsibleOptions() {
+    return (await this.units.responsibleOptions()).map((u) => ({ id: u.id, name: u.name, role: u.role.name }));
   }
 
   @Get(':id')

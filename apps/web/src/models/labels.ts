@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { DeliveryStatus, Recurrence } from './types';
+import type { DeliveryStatus, Recurrence, TaxRegime, UnitKind } from './types';
 
 /** Textos em PT-BR para códigos vindos da API. */
 export const ROLE_LABEL: Record<string, string> = {
@@ -12,7 +12,7 @@ export const roleLabel = (name: string) => ROLE_LABEL[name] ?? name;
 export const MODULE_LABEL: Record<string, string> = {
   users: 'Usuários',
   roles: 'Perfis e permissões',
-  units: 'Filiais',
+  units: 'Clientes e CNPJs',
   obligations: 'Obrigações',
   deliveries: 'Entregas',
   reports: 'Relatórios',
@@ -36,7 +36,9 @@ export const ACTION_LABEL: Record<string, string> = {
 
 export const RESOURCE_LABEL: Record<string, string> = {
   USER: 'Usuário',
-  UNIT: 'Filial',
+  CLIENT: 'Cliente',
+  COMPANY: 'Empresa',
+  UNIT: 'Estabelecimento',
   ROLE: 'Perfil',
   OBLIGATION_TYPE: 'Tipo de obrigação',
   DELIVERY: 'Entrega',
@@ -96,3 +98,15 @@ export function dueText(daysToDue: number | null) {
   if (daysToDue === 1) return 'Vence amanhã';
   return `Vence em ${daysToDue} dias`;
 }
+
+export const TAX_REGIME_LABEL: Record<TaxRegime, string> = {
+  SIMPLES_NACIONAL: 'Simples Nacional',
+  LUCRO_PRESUMIDO: 'Lucro Presumido',
+  LUCRO_REAL: 'Lucro Real',
+};
+
+export const UNIT_KIND_LABEL: Record<UnitKind, string> = {
+  HEADQUARTERS: 'Matriz',
+  BRANCH: 'Filial',
+  DISTRIBUTION_CENTER: 'CD',
+};

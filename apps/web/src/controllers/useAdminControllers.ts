@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AuditApi, ObligationTypesApi, RolesApi, UnitsApi, UsersApi } from '../models/api';
-import type { ObligationTypeInput, UnitInput, UserInput } from '../models/types';
+import { AuditApi, ClientsApi, ObligationTypesApi, RolesApi, UnitsApi, UsersApi } from '../models/api';
+import type { ClientInput, CompanyInput, ObligationTypeInput, UnitInput, UserInput } from '../models/types';
 
 /** Controllers da área administrativa: entregam dados e ações prontos para as Views. */
 
@@ -33,16 +33,26 @@ export function useUnitOptions(enabled = true) {
   return useQuery({ queryKey: ['units', 'options'], queryFn: UnitsApi.options, enabled });
 }
 
-export function useUnitsController(filters: Filters) {
-  const invalidate = useInvalidate('units', 'users');
+/** Clientes e CNPJs: árvore cliente → empresas → estabelecimentos e todas as ações do cadastro. */
+export function useClientsController(filters: Filters, opts: { withResponsibles?: boolean } = {}) {
+  const invalidate = useInvalidate('clients', 'units', 'users', 'my-deliveries');
+  const m = <T,>(fn: (v: T) => Promise<unknown>) => useMutation({ mutationFn: fn, onSuccess: invalidate });
   return {
-    list: useQuery({ queryKey: ['units', filters], queryFn: () => UnitsApi.list(filters), placeholderData: keepPreviousData }),
-    create: useMutation({ mutationFn: (b: UnitInput) => UnitsApi.create(b), onSuccess: invalidate }),
-    update: useMutation({ mutationFn: ({ id, ...b }: UnitInput & { id: string }) => UnitsApi.update(id, b), onSuccess: invalidate }),
-    setStatus: useMutation({
-      mutationFn: ({ id, active }: { id: string; active: boolean }) => UnitsApi.setStatus(id, active),
-      onSuccess: invalidate,
+    tree: useQuery({ queryKey: ['clients', 'tree', filters], queryFn: () => ClientsApi.tree(filters), placeholderData: keepPreviousData }),
+    responsibles: useQuery({
+      queryKey: ['units', 'responsible-options'],
+      queryFn: UnitsApi.responsibleOptions,
+      enabled: !!opts.withResponsibles,
     }),
+    createClient: m((b: ClientInput) => ClientsApi.create(b)),
+    updateClient: m(({ id, ...b }: ClientInput & { id: string }) => ClientsApi.update(id, b)),
+    setClientStatus: m(({ id, active }: { id: string; active: boolean }) => ClientsApi.setStatus(id, active)),
+    createCompany: m((b: CompanyInput) => ClientsApi.createCompany(b)),
+    updateCompany: m(({ id, ...b }: CompanyInput & { id: string }) => ClientsApi.updateCompany(id, b)),
+    setCompanyStatus: m(({ id, active }: { id: string; active: boolean }) => ClientsApi.setCompanyStatus(id, active)),
+    createUnit: m((b: UnitInput) => UnitsApi.create(b)),
+    updateUnit: m(({ id, ...b }: UnitInput & { id: string }) => UnitsApi.update(id, b)),
+    setUnitStatus: m(({ id, active }: { id: string; active: boolean }) => UnitsApi.setStatus(id, active)),
   };
 }
 

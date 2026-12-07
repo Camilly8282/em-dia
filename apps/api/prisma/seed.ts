@@ -4,8 +4,9 @@
  *
  * A senha dos usuários de teste vem de SEED_ADMIN_PASSWORD (.env).
  */
-import { DeliveryStatus, PrismaClient, Recurrence } from '@prisma/client';
+import { DeliveryStatus, PrismaClient, Recurrence, TaxRegime, UnitKind } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { buildCnpj } from '../src/models/cnpj';
 import { defaultCompetence } from '../src/models/delivery-rules';
 import { todayInManaus } from '../src/models/delivery-status.model';
 import { dueDateFor } from '../src/models/due-date.model';
@@ -13,13 +14,66 @@ import { ADMIN_ROLE, DEFAULT_ROLES, PERMISSIONS } from '../src/models/permission
 
 const prisma = new PrismaClient();
 
-const UNITS = [
-  { code: 'F001', name: 'Matriz Centro', companyName: 'Empresa Exemplo Ltda', groupName: 'Grupo Exemplo' },
-  { code: 'F002', name: 'Filial Zona Sul', companyName: 'Empresa Exemplo Ltda', groupName: 'Grupo Exemplo' },
-  { code: 'F003', name: 'Filial Zona Leste', companyName: 'Empresa Exemplo Ltda', groupName: 'Grupo Exemplo' },
-  { code: 'F004', name: 'Loja Shopping Norte', companyName: 'Exemplo Comércio S.A.', groupName: 'Marca Teste' },
-  { code: 'F005', name: 'Centro de Distribuição', companyName: 'Exemplo Comércio S.A.', groupName: 'Marca Teste' },
+/**
+ * Carteira FICTÍCIA do escritório: clientes → empresas → estabelecimentos.
+ * As raízes 11.222.333 e 11.444.777 são exemplos clássicos de documentação, não empresas reais.
+ */
+const CLIENTS: {
+  name: string;
+  companies: {
+    legalName: string;
+    tradeName: string;
+    cnpjRoot: string | null;
+    taxRegime: TaxRegime;
+    units: { code: string; name: string; order: string | null; kind: UnitKind }[];
+  }[];
+}[] = [
+  {
+    name: 'Grupo Exemplo',
+    companies: [
+      {
+        legalName: 'Empresa Exemplo Ltda',
+        tradeName: 'Exemplo',
+        cnpjRoot: '11222333',
+        taxRegime: 'LUCRO_REAL',
+        units: [
+          { code: 'F001', name: 'Matriz Centro', order: '1', kind: 'HEADQUARTERS' },
+          { code: 'F002', name: 'Filial Zona Sul', order: '2', kind: 'BRANCH' },
+          { code: 'F003', name: 'Filial Zona Leste', order: '3', kind: 'BRANCH' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Marca Teste',
+    companies: [
+      {
+        legalName: 'Exemplo Comércio S.A.',
+        tradeName: 'Marca Teste',
+        cnpjRoot: '11444777',
+        taxRegime: 'LUCRO_PRESUMIDO',
+        units: [
+          { code: 'F004', name: 'Loja Shopping Norte', order: '1', kind: 'HEADQUARTERS' },
+          { code: 'F005', name: 'Centro de Distribuição', order: '2', kind: 'DISTRIBUTION_CENTER' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Padaria Modelo',
+    companies: [
+      {
+        legalName: 'Padaria Modelo ME',
+        tradeName: 'Padaria Modelo',
+        cnpjRoot: null, // "CNPJ a cadastrar"
+        taxRegime: 'SIMPLES_NACIONAL',
+        units: [{ code: 'S001', name: 'Padaria Modelo', order: null, kind: 'HEADQUARTERS' }],
+      },
+    ],
+  },
 ];
+
+const UNITS = CLIENTS.flatMap((c) => c.companies.flatMap((co) => co.units));
 
 /** Regras de prazo de exemplo — validar com o fiscal antes de usar em produção. */
 const OBLIGATIONS: { name: string; description: string; dueDay: number; dueMonthOffset: number; recurrence: Recurrence }[] = [
@@ -69,8 +123,39 @@ async function main() {
   }
 
   // 3. Filiais e tipos de obrigação fictícios.
-  for (const u of UNITS) {
-    await prisma.unit.upsert({ where: { code: u.code }, update: {}, create: u });
+  for (const c of CLIENTS) {
+    const client = await prisma.client.upsert({ where: { name: c.name }, update: {}, create: { name: c.name } });
+    for (const co of c.companies) {
+      // Procura pela raiz ou pelo nome (a migração criou empresas só com o nome).
+      const existing = await prisma.company.findFirst({
+        where: { OR: [...(co.cnpjRoot ? [{ cnpjRoot: co.cnpjRoot }] : []), { clientId: client.id, legalName: co.legalName }] },
+      });
+      // Só completa o que estiver vazio: não desfaz ajustes feitos na tela.
+      const company = existing
+        ? await prisma.company.update({
+            where: { id: existing.id },
+            data: {
+              tradeName: existing.tradeName ?? co.tradeName,
+              cnpjRoot: existing.cnpjRoot ?? co.cnpjRoot,
+              taxRegime: existing.cnpjRoot ? existing.taxRegime : co.taxRegime,
+            },
+          })
+        : await prisma.company.create({
+            data: { clientId: client.id, legalName: co.legalName, tradeName: co.tradeName, cnpjRoot: co.cnpjRoot, taxRegime: co.taxRegime },
+          });
+      for (const u of co.units) {
+        const cnpj = co.cnpjRoot && u.order ? buildCnpj(co.cnpjRoot, u.order) : null;
+        const found = await prisma.unit.findUnique({ where: { code: u.code } });
+        if (found) {
+          await prisma.unit.update({
+            where: { id: found.id },
+            data: { companyId: found.companyId ?? company.id, cnpj: found.cnpj ?? cnpj, kind: found.cnpj ? found.kind : u.kind },
+          });
+        } else {
+          await prisma.unit.create({ data: { code: u.code, name: u.name, companyId: company.id, cnpj, kind: u.kind } });
+        }
+      }
+    }
   }
   for (const o of OBLIGATIONS) {
     await prisma.obligationType.upsert({ where: { name: o.name }, update: {}, create: o });
@@ -96,7 +181,7 @@ async function main() {
   const created = await seedDeliveries();
 
   console.log(
-    `Seed concluída: ${PERMISSIONS.length} permissões, ${DEFAULT_ROLES.length} perfis, ${UNITS.length} filiais, ` +
+    `Seed concluída: ${PERMISSIONS.length} permissões, ${DEFAULT_ROLES.length} perfis, ${CLIENTS.length} clientes, ${UNITS.length} estabelecimentos, ` +
       `${OBLIGATIONS.length} obrigações, ${USERS.length} usuários de teste, ${created} entregas novas.`,
   );
 }
@@ -130,6 +215,17 @@ async function seedDeliveries() {
   };
 
   const units = await prisma.unit.findMany({ where: { active: true } });
+  // O admin de teste enxerga todos os estabelecimentos, inclusive os criados depois dele.
+  await prisma.userUnit.createMany({
+    data: units.map((u) => ({ userId: admin.id, unitId: u.id })),
+    skipDuplicates: true,
+  });
+  for (const unit of units.filter((u) => !u.responsibleId)) {
+    unit.responsibleId = assigneeFor(unit.id).id;
+    await prisma.unit.update({ where: { id: unit.id }, data: { responsibleId: unit.responsibleId } });
+    // Responsável sempre tem acesso ao estabelecimento.
+    await prisma.userUnit.createMany({ data: [{ userId: unit.responsibleId, unitId: unit.id }], skipDuplicates: true });
+  }
   const types = await prisma.obligationType.findMany({ where: { active: true, dueDay: { not: null } } });
   let created = 0;
 
@@ -159,7 +255,7 @@ async function seedDeliveries() {
           data: {
             unitId: unit.id,
             obligationTypeId: type.id,
-            assigneeId: assigneeFor(unit.id).id,
+            assigneeId: unit.responsibleId ?? assigneeFor(unit.id).id,
             competenceMonth: competence.month,
             competenceYear: competence.year,
             dueDate: dueAt,

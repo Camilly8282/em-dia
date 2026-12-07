@@ -46,41 +46,95 @@ model RolePermission {
 }
 
 model User {
-  id           String     @id @default(uuid())
-  name         String
-  email        String     @unique
-  passwordHash String     @map("password_hash")
+  id                 String            @id @default(uuid())
+  name               String
+  email              String            @unique
+  passwordHash       String            @map("password_hash")
   /// true enquanto o usuário estiver com senha temporária (criada/redefinida pelo administrador).
-  mustChangePassword Boolean @default(false) @map("must_change_password")
+  mustChangePassword Boolean           @default(false) @map("must_change_password")
   /// Sessões emitidas antes desta data deixam de valer (troca ou redefinição de senha).
-  passwordChangedAt  DateTime? @map("password_changed_at")
-  roleId       String     @map("role_id")
-  role         Role       @relation(fields: [roleId], references: [id])
-  active       Boolean    @default(true)
-  units        UserUnit[]
-  assigned     Delivery[] @relation("assignee")
-  created      Delivery[] @relation("creator")
-  history      DeliveryHistory[]
-  auditLogs    AuditLog[]
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  passwordChangedAt  DateTime?         @map("password_changed_at")
+  roleId             String            @map("role_id")
+  role               Role              @relation(fields: [roleId], references: [id])
+  active             Boolean           @default(true)
+  units              UserUnit[]
+  responsibleFor     Unit[]            @relation("unitResponsible")
+  assigned           Delivery[]        @relation("assignee")
+  created            Delivery[]        @relation("creator")
+  history            DeliveryHistory[]
+  auditLogs          AuditLog[]
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
 
   @@map("users")
 }
 
-model Unit {
-  id          String     @id @default(uuid())
-  name        String
-  code        String     @unique
-  companyName String?    @map("company_name")
-  groupName   String?    @map("group_name")
-  address     String?
-  active      Boolean    @default(true)
-  users       UserUnit[]
-  deliveries  Delivery[]
-  createdAt   DateTime   @default(now()) @map("created_at")
-  updatedAt   DateTime   @updatedAt @map("updated_at")
+/// Cliente do escritório (grupo econômico). Ex.: um grupo com várias marcas/empresas.
+model Client {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  notes     String?
+  active    Boolean   @default(true)
+  companies Company[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
 
+  @@map("clients")
+}
+
+enum TaxRegime {
+  SIMPLES_NACIONAL
+  LUCRO_PRESUMIDO
+  LUCRO_REAL
+}
+
+/// Empresa (pessoa jurídica) de um cliente. Os estabelecimentos compartilham a raiz do CNPJ.
+model Company {
+  id        String    @id @default(uuid())
+  clientId  String    @map("client_id")
+  client    Client    @relation(fields: [clientId], references: [id])
+  legalName String    @map("legal_name")
+  /// Marca / nome fantasia usado no dia a dia.
+  tradeName String?   @map("trade_name")
+  /// Raiz do CNPJ (8 posições, numérica ou alfanumérica). Nula = "CNPJ a cadastrar".
+  cnpjRoot  String?   @unique @map("cnpj_root") @db.VarChar(8)
+  taxRegime TaxRegime @default(LUCRO_PRESUMIDO) @map("tax_regime")
+  active    Boolean   @default(true)
+  units     Unit[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@index([clientId])
+  @@map("companies")
+}
+
+enum UnitKind {
+  HEADQUARTERS
+  BRANCH
+  DISTRIBUTION_CENTER
+}
+
+/// Estabelecimento (CNPJ completo). É a "filial" à qual entregas e acessos se vinculam.
+model Unit {
+  id            String     @id @default(uuid())
+  name          String
+  code          String     @unique
+  companyId     String?    @map("company_id")
+  company       Company?   @relation(fields: [companyId], references: [id])
+  /// CNPJ completo sem máscara (14 posições). Nulo = "CNPJ a cadastrar".
+  cnpj          String?    @unique @db.VarChar(14)
+  kind          UnitKind   @default(BRANCH)
+  /// Responsável padrão (auxiliar) pelas entregas deste estabelecimento.
+  responsibleId String?    @map("responsible_id")
+  responsible   User?      @relation("unitResponsible", fields: [responsibleId], references: [id])
+  address       String?
+  active        Boolean    @default(true)
+  users         UserUnit[]
+  deliveries    Delivery[]
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  @@index([companyId])
   @@map("units")
 }
 
@@ -111,9 +165,9 @@ model ObligationType {
   dueMonthOffset Int        @default(1) @map("due_month_offset") @db.SmallInt
   recurrence     Recurrence @default(MONTHLY)
   active         Boolean    @default(true)
-  deliveries  Delivery[]
-  createdAt   DateTime   @default(now()) @map("created_at")
-  updatedAt   DateTime   @updatedAt @map("updated_at")
+  deliveries     Delivery[]
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
 
   @@map("obligation_types")
 }
@@ -147,15 +201,15 @@ model Delivery {
 }
 
 model DeliveryHistory {
-  id         String   @id @default(uuid())
-  deliveryId String   @map("delivery_id")
-  changedById String  @map("changed_by")
-  fieldName  String   @map("field_name")
-  oldValue   String?  @map("old_value")
-  newValue   String?  @map("new_value")
-  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
-  changedBy  User     @relation(fields: [changedById], references: [id])
-  createdAt  DateTime @default(now()) @map("created_at")
+  id          String   @id @default(uuid())
+  deliveryId  String   @map("delivery_id")
+  changedById String   @map("changed_by")
+  fieldName   String   @map("field_name")
+  oldValue    String?  @map("old_value")
+  newValue    String?  @map("new_value")
+  delivery    Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  changedBy   User     @relation(fields: [changedById], references: [id])
+  createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("delivery_history")
 }

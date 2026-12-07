@@ -28,7 +28,7 @@ export function AdminDashboardPage() {
           type="warning"
           showIcon
           icon={<WarningOutlined />}
-          message={`${s.users.withoutUnits} usuário(s) ativo(s) sem filial vinculada — não verão nenhuma entrega.`}
+          message={`${s.users.withoutUnits} usuário(s) ativo(s) sem estabelecimento vinculado — não verão nenhuma entrega.`}
           action={<Link to="/admin/usuarios">Revisar</Link>}
           style={{ marginBottom: 16 }}
         />
@@ -44,11 +44,11 @@ export function AdminDashboardPage() {
         />
         <Tile
           loading={q.isLoading}
-          to={can('units.view') ? '/admin/filiais' : undefined}
+          to={can('units.view') ? '/admin/clientes' : undefined}
           icon={<ApartmentOutlined />}
-          title="Filiais ativas"
+          title="CNPJs ativos"
           value={s?.units.active}
-          note={s ? `${s.units.inactive} inativa(s)` : undefined}
+          note={s ? `${s.units.inactive} inativo(s)` : undefined}
         />
         <Tile
           loading={q.isLoading}

@@ -17,7 +17,7 @@ import { AdminDashboardPage } from './views/pages/admin/AdminDashboardPage';
 import { AuditPage } from './views/pages/admin/AuditPage';
 import { ObligationTypesPage } from './views/pages/admin/ObligationTypesPage';
 import { RolesPage } from './views/pages/admin/RolesPage';
-import { UnitsPage } from './views/pages/admin/UnitsPage';
+import { ClientsPage } from './views/pages/admin/ClientsPage';
 import { UsersPage } from './views/pages/admin/UsersPage';
 import { ChangePasswordPage } from './views/pages/ChangePasswordPage';
 import { LoginPage } from './views/pages/LoginPage';
@@ -114,13 +114,14 @@ createRoot(document.getElementById('root')!).render(
                   }
                 />
                 <Route
-                  path="filiais"
+                  path="clientes"
                   element={
                     <RequirePermission any={['units.view']}>
-                      <UnitsPage />
+                      <ClientsPage />
                     </RequirePermission>
                   }
                 />
+                <Route path="filiais" element={<Navigate to="/admin/clientes" replace />} />
                 <Route
                   path="obrigacoes"
                   element={

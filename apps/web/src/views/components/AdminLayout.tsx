@@ -24,7 +24,7 @@ const ITEMS: { key: string; label: string; icon: React.ReactNode; perms: string[
   { key: '/admin', label: 'Visão geral', icon: <DashboardOutlined />, perms: ['users.view', 'roles.view', 'units.view', 'obligations.manage', 'audit.view'] },
   { key: '/admin/usuarios', label: 'Usuários', icon: <TeamOutlined />, perms: ['users.view'] },
   { key: '/admin/perfis', label: 'Perfis e permissões', icon: <SafetyCertificateOutlined />, perms: ['roles.view'] },
-  { key: '/admin/filiais', label: 'Filiais', icon: <ApartmentOutlined />, perms: ['units.view'] },
+  { key: '/admin/clientes', label: 'Clientes e CNPJs', icon: <ApartmentOutlined />, perms: ['units.view'] },
   { key: '/admin/obrigacoes', label: 'Tipos de obrigação', icon: <FileDoneOutlined />, perms: ['obligations.manage'] },
   { key: '/admin/auditoria', label: 'Auditoria', icon: <AuditOutlined />, perms: ['audit.view'] },
 ];

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AdminAuditController } from './controllers/admin-audit.controller';
+import { AdminClientsController } from './controllers/admin-clients.controller';
 import { AdminRolesController } from './controllers/admin-roles.controller';
 import { AdminUnitsController } from './controllers/admin-units.controller';
 import { AdminUsersController } from './controllers/admin-users.controller';
@@ -14,6 +15,7 @@ import { ObligationTypesController } from './controllers/obligation-types.contro
 import { AdminSummaryModel } from './models/admin-summary.model';
 import { AuditModel } from './models/audit.model';
 import { AuthModel } from './models/auth.model';
+import { ClientsModel } from './models/clients.model';
 import { DatabaseModule } from './models/database.module';
 import { DeliveriesModel } from './models/deliveries.model';
 import { HealthModel } from './models/health.model';
@@ -40,6 +42,7 @@ import { UsersModel } from './models/users.model';
     AuthController,
     AdminUsersController,
     AdminUnitsController,
+    AdminClientsController,
     AdminRolesController,
     AdminAuditController,
     ObligationTypesController,
@@ -52,6 +55,7 @@ import { UsersModel } from './models/users.model';
     AuditModel,
     UsersModel,
     UnitsModel,
+    ClientsModel,
     RolesModel,
     ObligationTypesModel,
     AdminSummaryModel,

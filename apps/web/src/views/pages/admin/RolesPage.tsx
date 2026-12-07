@@ -41,7 +41,7 @@ export function RolesPage() {
     <>
       <PageHeader
         title="Perfis e permissões"
-        subtitle="Defina o que cada perfil pode ver e fazer. O escopo de filiais é definido por usuário."
+        subtitle="Defina o que cada perfil pode ver e fazer. Os CNPJs que cada pessoa vê são definidos no cadastro do usuário."
         extra={
           canManage && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>

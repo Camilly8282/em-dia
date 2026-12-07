@@ -15,7 +15,7 @@ export type AuditAction =
   | 'PERMISSION_CHANGE'
   | 'UNITS_CHANGE';
 
-export type AuditResource = 'USER' | 'UNIT' | 'ROLE' | 'OBLIGATION_TYPE' | 'DELIVERY' | 'AUTH';
+export type AuditResource = 'USER' | 'CLIENT' | 'COMPANY' | 'UNIT' | 'ROLE' | 'OBLIGATION_TYPE' | 'DELIVERY' | 'AUTH';
 
 /** Campos que nunca podem ir para o log. */
 const SECRET_KEYS = /password|senha|token|secret|hash/i;
