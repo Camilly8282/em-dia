@@ -1,0 +1,38 @@
+import type { DeliveryHistory } from '@prisma/client';
+import type { DeliveryWithRelations } from '../models/deliveries.model';
+import { daysUntil } from '../models/delivery-rules';
+import { isOverdue, toDateKey, todayInManaus } from '../models/delivery-status.model';
+
+/** Presenter de entrega: datas em AAAA-MM-DD e atraso calculado no backend (fonte da verdade). */
+export const DeliveryView = {
+  render(d: DeliveryWithRelations, today: string = todayInManaus()) {
+    const overdue = isOverdue(d, today);
+    return {
+      id: d.id,
+      unit: d.unit,
+      obligationType: d.obligationType,
+      assignee: d.assignee,
+      competence: { month: d.competenceMonth, year: d.competenceYear },
+      dueDate: toDateKey(d.dueDate),
+      forecastDate: d.forecastDate ? toDateKey(d.forecastDate) : null,
+      status: d.status,
+      overdue,
+      /** Dias até o prazo (negativo = dias de atraso). Nulo quando concluída. */
+      daysToDue: d.status === 'COMPLETED' ? null : daysUntil(d.dueDate, today),
+      completedAt: d.completedAt?.toISOString() ?? null,
+      notes: d.notes,
+      updatedAt: d.updatedAt.toISOString(),
+    };
+  },
+
+  history(h: DeliveryHistory & { changedBy: { id: string; name: string } }) {
+    return {
+      id: h.id,
+      field: h.fieldName,
+      from: h.oldValue,
+      to: h.newValue,
+      changedBy: h.changedBy,
+      createdAt: h.createdAt.toISOString(),
+    };
+  },
+};

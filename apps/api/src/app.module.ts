@@ -8,12 +8,14 @@ import { AdminUnitsController } from './controllers/admin-units.controller';
 import { AdminUsersController } from './controllers/admin-users.controller';
 import { AuthController } from './controllers/auth.controller';
 import { AuthGuard } from './controllers/auth.guard';
+import { DeliveriesController } from './controllers/deliveries.controller';
 import { HealthController } from './controllers/health.controller';
 import { ObligationTypesController } from './controllers/obligation-types.controller';
 import { AdminSummaryModel } from './models/admin-summary.model';
 import { AuditModel } from './models/audit.model';
 import { AuthModel } from './models/auth.model';
 import { DatabaseModule } from './models/database.module';
+import { DeliveriesModel } from './models/deliveries.model';
 import { HealthModel } from './models/health.model';
 import { ObligationTypesModel } from './models/obligation-types.model';
 import { RolesModel } from './models/roles.model';
@@ -41,6 +43,7 @@ import { UsersModel } from './models/users.model';
     AdminRolesController,
     AdminAuditController,
     ObligationTypesController,
+    DeliveriesController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -52,6 +55,7 @@ import { UsersModel } from './models/users.model';
     RolesModel,
     ObligationTypesModel,
     AdminSummaryModel,
+    DeliveriesModel,
   ],
 })
 export class AppModule {}

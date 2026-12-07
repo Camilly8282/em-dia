@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { ApiError, PASSWORD_CHANGE_EVENT, UNAUTHORIZED_EVENT } from './models/http';
 import { AdminLayout } from './views/components/AdminLayout';
+import { AppLayout } from './views/components/AppLayout';
 import { RequireAuth, RequirePermission } from './views/components/guards';
 import { AdminDashboardPage } from './views/pages/admin/AdminDashboardPage';
 import { AuditPage } from './views/pages/admin/AuditPage';
@@ -18,8 +19,8 @@ import { RolesPage } from './views/pages/admin/RolesPage';
 import { UnitsPage } from './views/pages/admin/UnitsPage';
 import { UsersPage } from './views/pages/admin/UsersPage';
 import { ChangePasswordPage } from './views/pages/ChangePasswordPage';
-import { HomePage } from './views/pages/HomePage';
 import { LoginPage } from './views/pages/LoginPage';
+import { MyDeliveriesPage } from './views/pages/MyDeliveriesPage';
 
 dayjs.locale('pt-br');
 
@@ -78,10 +79,12 @@ createRoot(document.getElementById('root')!).render(
                 path="/"
                 element={
                   <RequireAuth>
-                    <HomePage />
+                    <AppLayout />
                   </RequireAuth>
                 }
-              />
+              >
+                <Route index element={<MyDeliveriesPage />} />
+              </Route>
               <Route
                 path="/admin"
                 element={

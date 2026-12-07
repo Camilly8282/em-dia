@@ -4,8 +4,11 @@
  *
  * A senha dos usuários de teste vem de SEED_ADMIN_PASSWORD (.env).
  */
-import { PrismaClient, Recurrence } from '@prisma/client';
+import { DeliveryStatus, PrismaClient, Recurrence } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { defaultCompetence } from '../src/models/delivery-rules';
+import { todayInManaus } from '../src/models/delivery-status.model';
+import { dueDateFor } from '../src/models/due-date.model';
 import { ADMIN_ROLE, DEFAULT_ROLES, PERMISSIONS } from '../src/models/permissions.catalog';
 
 const prisma = new PrismaClient();
@@ -90,7 +93,87 @@ async function main() {
     });
   }
 
-  console.log(`Seed concluída: ${PERMISSIONS.length} permissões, ${DEFAULT_ROLES.length} perfis, ${UNITS.length} filiais, ${OBLIGATIONS.length} obrigações, ${USERS.length} usuários de teste.`);
+  const created = await seedDeliveries();
+
+  console.log(
+    `Seed concluída: ${PERMISSIONS.length} permissões, ${DEFAULT_ROLES.length} perfis, ${UNITS.length} filiais, ` +
+      `${OBLIGATIONS.length} obrigações, ${USERS.length} usuários de teste, ${created} entregas novas.`,
+  );
+}
+
+/** Número pseudoaleatório estável (0–99) a partir de um texto, para a seed ser reproduzível. */
+function bucket(key: string) {
+  let h = 0;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 100;
+}
+
+/**
+ * 5. Entregas FICTÍCIAS da competência atual do painel e da anterior, para cada filial × obrigação.
+ * Responsável: o primeiro auxiliar da filial; sem auxiliar, a coordenação; sem coordenação, o admin de teste.
+ */
+async function seedDeliveries() {
+  const today = todayInManaus();
+  const current = defaultCompetence(today);
+  const previous = current.month === 1 ? { month: 12, year: current.year - 1 } : { month: current.month - 1, year: current.year };
+
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'admin@emdia.local' } });
+  const seedUsers = await prisma.user.findMany({
+    where: { email: { in: USERS.map((u) => u.email) } },
+    include: { role: true, units: true },
+  });
+  const assigneeFor = (unitId: string) => {
+    const linked = seedUsers.filter((u) => u.units.some((x) => x.unitId === unitId));
+    return (
+      linked.find((u) => u.role.name === 'ASSISTANT') ?? linked.find((u) => u.role.name === 'COORDINATOR') ?? admin
+    );
+  };
+
+  const units = await prisma.unit.findMany({ where: { active: true } });
+  const types = await prisma.obligationType.findMany({ where: { active: true, dueDay: { not: null } } });
+  let created = 0;
+
+  for (const competence of [previous, current]) {
+    for (const unit of units) {
+      for (const type of types) {
+        const exists = await prisma.delivery.findFirst({
+          where: {
+            unitId: unit.id,
+            obligationTypeId: type.id,
+            competenceMonth: competence.month,
+            competenceYear: competence.year,
+          },
+        });
+        if (exists) continue;
+
+        const due = dueDateFor(type, competence)!;
+        const r = bucket(`${unit.code}|${type.name}|${competence.month}/${competence.year}`);
+        // Prazo vencido: a maioria concluída, algumas atrasadas. Prazo futuro: mistura de andamentos.
+        const status: DeliveryStatus =
+          due < today ? (r < 85 ? 'COMPLETED' : r < 93 ? 'IN_PROGRESS' : 'NOT_STARTED') : r < 25 ? 'COMPLETED' : r < 60 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const dueAt = new Date(`${due}T00:00:00Z`);
+        const forecast =
+          status === 'IN_PROGRESS' ? new Date(dueAt.getTime() - ((r % 3) + 1) * 86_400_000) : null;
+
+        await prisma.delivery.create({
+          data: {
+            unitId: unit.id,
+            obligationTypeId: type.id,
+            assigneeId: assigneeFor(unit.id).id,
+            competenceMonth: competence.month,
+            competenceYear: competence.year,
+            dueDate: dueAt,
+            forecastDate: forecast,
+            status,
+            completedAt: status === 'COMPLETED' ? new Date(Math.min(dueAt.getTime(), Date.now()) - 86_400_000) : null,
+            createdById: admin.id,
+          },
+        });
+        created++;
+      }
+    }
+  }
+  return created;
 }
 
 main()

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { Recurrence } from './types';
+import type { DeliveryStatus, Recurrence } from './types';
 
 /** Textos em PT-BR para códigos vindos da API. */
 export const ROLE_LABEL: Record<string, string> = {
@@ -58,3 +58,41 @@ export function dueRuleLabel(dueDay: number | null, offset: number) {
 
 export const fmtDateTime = (iso: string) => dayjs(iso).format('DD/MM/YYYY HH:mm');
 export const fmtDate = (iso: string) => dayjs(iso).format('DD/MM/YYYY');
+
+export const STATUS_LABEL: Record<DeliveryStatus, string> = {
+  NOT_STARTED: 'Não iniciada',
+  IN_PROGRESS: 'Em andamento',
+  COMPLETED: 'Concluída',
+};
+
+export const HISTORY_FIELD_LABEL: Record<string, string> = {
+  status: 'Status',
+  forecastDate: 'Previsão',
+  notes: 'Observação',
+};
+
+/** AAAA-MM-DD (data sem hora) → DD/MM/AAAA, sem conversão de fuso. */
+export const fmtDateKey = (key: string) => {
+  const [y, m, d] = key.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+};
+
+/** Valor do histórico em texto legível. */
+export function historyValue(field: string, v: string | null) {
+  if (v === null || v === '') return '—';
+  if (field === 'status') return STATUS_LABEL[v as DeliveryStatus] ?? v;
+  if (field === 'forecastDate') return fmtDateKey(v);
+  return v;
+}
+
+export const competenceLabel = (c: { month: number; year: number }) => `${String(c.month).padStart(2, '0')}/${c.year}`;
+
+/** Texto do prazo relativo a hoje (não depende só da cor). */
+export function dueText(daysToDue: number | null) {
+  if (daysToDue === null) return null;
+  if (daysToDue < -1) return `Atrasada há ${-daysToDue} dias`;
+  if (daysToDue === -1) return 'Atrasada há 1 dia';
+  if (daysToDue === 0) return 'Vence hoje';
+  if (daysToDue === 1) return 'Vence amanhã';
+  return `Vence em ${daysToDue} dias`;
+}

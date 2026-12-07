@@ -26,6 +26,12 @@ Portas ocupadas? Ajuste `PORT` (API) e `DB_PORT` (PostgreSQL do compose) no `.en
 - Área administrativa (`/admin`): visão geral, usuários (perfil, filiais, ativar/desativar, novo acesso
   com senha temporária), perfis e matriz de permissões, filiais, tipos de obrigação com regra de prazo
   e auditoria com filtros.
+- Alterar senha (`/alterar-senha`), obrigatória no primeiro acesso com senha temporária.
+- Minhas entregas (`/`): competência (padrão: mês anterior), indicadores, entregas agrupadas por
+  vencimento com atrasadas primeiro, abas Pendentes/Atrasadas/Concluídas/Todas, filtros por filial,
+  obrigação e responsável, visão da equipe (quem tem `deliveries.view_all`), ações rápidas
+  Iniciar/Concluir e diálogo de atualização (status, previsão, observação) com histórico.
+  A seed cria entregas fictícias para a competência atual do painel e a anterior.
 
 ## Estrutura
 - `apps/api`: NestJS + Prisma + PostgreSQL (MVC, ver docs/architecture.md)

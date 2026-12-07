@@ -2,7 +2,11 @@ import { http, json, qs } from './http';
 import type {
   AdminSummary,
   AuditLog,
+  Delivery,
+  DeliveryHistoryEntry,
+  DeliveryUpdate,
   Me,
+  MyDeliveries,
   ObligationType,
   ObligationTypeInput,
   Page,
@@ -63,4 +67,10 @@ export const ObligationTypesApi = {
 export const AuditApi = {
   list: (q: Q) => http<Page<AuditLog>>(`/admin/audit-logs${qs(q)}`),
   summary: () => http<AdminSummary>('/admin/summary'),
+};
+
+export const DeliveriesApi = {
+  my: (q: Q) => http<MyDeliveries>(`/dashboard/my-deliveries${qs(q)}`),
+  update: (id: string, b: DeliveryUpdate) => http<Delivery>(`/deliveries/${id}`, json('PATCH', b)),
+  history: (id: string) => http<DeliveryHistoryEntry[]>(`/deliveries/${id}/history`),
 };

@@ -109,3 +109,65 @@ export interface AdminSummary {
   access: { logins7d: number; failed7d: number } | null;
   recentActivity: AuditLog[];
 }
+
+export type DeliveryStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+
+export interface Competence {
+  month: number;
+  year: number;
+}
+
+export interface Delivery {
+  id: string;
+  unit: { id: string; code: string; name: string };
+  obligationType: { id: string; name: string };
+  assignee: { id: string; name: string } | null;
+  competence: Competence;
+  /** AAAA-MM-DD */
+  dueDate: string;
+  forecastDate: string | null;
+  status: DeliveryStatus;
+  /** Calculado pela API (fuso America/Manaus). */
+  overdue: boolean;
+  /** Dias até o prazo; negativo = dias de atraso; nulo quando concluída. */
+  daysToDue: number | null;
+  completedAt: string | null;
+  notes: string | null;
+  updatedAt: string;
+}
+
+export interface DeliverySummary {
+  total: number;
+  completed: number;
+  pending: number;
+  overdue: number;
+}
+
+export type DeliveryScope = 'mine' | 'team';
+
+export interface MyDeliveries {
+  /** Hoje em America/Manaus (AAAA-MM-DD). */
+  today: string;
+  competence: Competence;
+  scope: DeliveryScope;
+  canSeeTeam: boolean;
+  summary: DeliverySummary;
+  items: Delivery[];
+  units: { id: string; code: string; name: string }[];
+  assignees: { id: string; name: string }[];
+}
+
+export interface DeliveryUpdate {
+  status?: DeliveryStatus;
+  forecastDate?: string | null;
+  notes?: string | null;
+}
+
+export interface DeliveryHistoryEntry {
+  id: string;
+  field: string;
+  from: string | null;
+  to: string | null;
+  changedBy: { id: string; name: string };
+  createdAt: string;
+}
