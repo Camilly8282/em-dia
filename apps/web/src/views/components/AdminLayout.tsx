@@ -1,5 +1,6 @@
 import {
   ApartmentOutlined,
+  ArrowLeftOutlined,
   AuditOutlined,
   DashboardOutlined,
   FileDoneOutlined,
@@ -31,7 +32,10 @@ const ITEMS: { key: string; label: string; icon: React.ReactNode; perms: string[
 
 /** Layout próprio da área administrativa (menu lateral separado do app). */
 export function AdminLayout() {
-  const { user, canAny, logout } = useAuthController();
+  const { user, can, canAny, logout } = useAuthController();
+  /** Onde ficam as entregas de cada pessoa: Painel (coordenação) ou Minhas entregas. */
+  const home = can('deliveries.view_all') ? '/painel' : '/';
+  const homeLabel = can('deliveries.view_all') ? 'Voltar ao Painel de entregas' : 'Voltar às Minhas entregas';
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
@@ -74,6 +78,7 @@ export function AdminLayout() {
       {!isMobile && (
         <Sider width={240} theme="light" style={{ borderInlineEnd: `1px solid ${token.colorBorderSecondary}` }}>
           {brand}
+          <BackToApp to={home} label={homeLabel} onClick={() => setDrawerOpen(false)} />
           {menu}
         </Sider>
       )}
@@ -87,6 +92,7 @@ export function AdminLayout() {
         closable={false}
       >
         {brand}
+        <BackToApp to={home} label={homeLabel} onClick={() => setDrawerOpen(false)} />
         {menu}
       </Drawer>
       <Layout>
@@ -103,12 +109,17 @@ export function AdminLayout() {
           {isMobile && (
             <Button type="text" icon={<MenuOutlined />} aria-label="Abrir menu" onClick={() => setDrawerOpen(true)} />
           )}
+          {isMobile && (
+            <Link to={home} aria-label={homeLabel}>
+              <Button icon={<ArrowLeftOutlined />}>Entregas</Button>
+            </Link>
+          )}
           <div style={{ flex: 1 }} />
           <Dropdown
             trigger={['click']}
             menu={{
               items: [
-                { key: 'app', label: <Link to="/">Voltar ao sistema</Link> },
+                { key: 'app', icon: <ArrowLeftOutlined />, label: <Link to={home}>{homeLabel}</Link> },
                 { key: 'password', icon: <KeyOutlined />, label: <Link to="/alterar-senha">Alterar senha</Link> },
                 { type: 'divider' },
                 { key: 'logout', icon: <LogoutOutlined />, label: 'Sair', onClick: onLogout },
@@ -133,5 +144,18 @@ export function AdminLayout() {
         </Content>
       </Layout>
     </Layout>
+  );
+}
+
+/** Atalho fixo no topo do menu lateral para voltar às entregas (onde cada pessoa conclui as atividades). */
+function BackToApp({ to, label, onClick }: { to: string; label: string; onClick: () => void }) {
+  return (
+    <div style={{ padding: '0 12px 8px' }}>
+      <Link to={to} onClick={onClick}>
+        <Button type="primary" block icon={<ArrowLeftOutlined />}>
+          {label}
+        </Button>
+      </Link>
+    </div>
   );
 }
