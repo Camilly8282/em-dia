@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { roleLabel } from '../../models/labels';
+import { BrandLogo } from '../brand';
 
 const { Header, Sider, Content } = Layout;
 
@@ -58,13 +59,8 @@ export function AdminLayout() {
   );
 
   const brand = (
-    <Link to="/admin" style={{ display: 'block', padding: '18px 24px', color: token.colorText }}>
-      <Typography.Text strong style={{ fontSize: 18 }}>
-        Em Dia
-      </Typography.Text>
-      <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-        Administração
-      </Typography.Text>
+    <Link to="/admin" style={{ display: 'block', padding: '16px 20px' }} aria-label="Em Dia — Administração">
+      <BrandLogo size={34} subtitle="Em Dia · Administração" />
     </Link>
   );
 

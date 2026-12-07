@@ -3,6 +3,7 @@ import { Alert, App, Button, Card, Flex, Form, Input, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { passwordRules } from '../../models/password';
+import { authBackground, BrandLogo } from '../brand';
 
 interface Values {
   currentPassword: string;
@@ -39,8 +40,9 @@ export function ChangePasswordPage() {
   };
 
   return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16, background: '#f5f7fa' }}>
-      <Card style={{ width: '100%', maxWidth: 440 }}>
+    <main style={authBackground}>
+      <Card style={{ width: '100%', maxWidth: 440, boxShadow: '0 12px 40px rgba(0,0,0,0.25)' }}>
+        <BrandLogo size={36} style={{ marginBottom: 16 }} />
         <Typography.Title level={3} style={{ marginBottom: 4 }}>
           Alterar senha
         </Typography.Title>

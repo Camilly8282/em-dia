@@ -1,9 +1,10 @@
 import { CheckSquareOutlined, KeyOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, Grid, Layout, Menu, Typography, theme } from 'antd';
+import { Avatar, Button, Dropdown, Grid, Layout, Menu, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { roleLabel } from '../../models/labels';
+import { BrandLogo, BrandMark } from '../brand';
 
 const { Header, Content } = Layout;
 
@@ -13,7 +14,6 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
-  const { token } = theme.useToken();
   const isMobile = !screens.md;
 
   const items: MenuProps['items'] = [
@@ -32,8 +32,6 @@ export function AppLayout() {
     <Layout style={{ minHeight: '100vh' }}>
       <Header
         style={{
-          background: token.colorBgContainer,
-          borderBottom: `1px solid ${token.colorBorderSecondary}`,
           padding: isMobile ? '0 8px' : '0 24px',
           display: 'flex',
           alignItems: 'center',
@@ -43,12 +41,11 @@ export function AppLayout() {
           zIndex: 10,
         }}
       >
-        <Link to="/" style={{ color: token.colorText, whiteSpace: 'nowrap' }}>
-          <Typography.Text strong style={{ fontSize: 18 }}>
-            Em Dia
-          </Typography.Text>
+        <Link to="/" aria-label="Em Dia — CF Contabilidade, início" style={{ whiteSpace: 'nowrap', display: 'flex' }}>
+          {isMobile ? <BrandMark size={32} inverted /> : <BrandLogo size={34} inverted />}
         </Link>
         <Menu
+          theme="dark"
           mode="horizontal"
           selectedKeys={[pathname.startsWith('/admin') ? '/admin' : '/']}
           items={items}
@@ -64,13 +61,13 @@ export function AppLayout() {
             ],
           }}
         >
-          <Button type="text" style={{ height: 'auto', padding: '4px 8px' }} aria-label="Menu do usuário">
+          <Button type="text" style={{ height: 'auto', padding: '4px 8px', color: '#fff' }} aria-label="Menu do usuário">
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Avatar size="small" icon={<UserOutlined />} />
               {!isMobile && (
                 <span style={{ textAlign: 'left', lineHeight: 1.2 }}>
                   <span style={{ display: 'block' }}>{user?.name}</span>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  <Typography.Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
                     {user && roleLabel(user.role.name)}
                   </Typography.Text>
                 </span>

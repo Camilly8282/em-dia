@@ -2,6 +2,7 @@ import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
+import { authBackground, BRAND, BrandLogo } from '../brand';
 
 export function LoginPage() {
   const { user, login, hasAdminArea } = useAuthController();
@@ -24,12 +25,13 @@ export function LoginPage() {
   };
 
   return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16, background: '#f5f7fa' }}>
-      <Card style={{ width: '100%', maxWidth: 400 }}>
+    <main style={authBackground}>
+      <Card style={{ width: '100%', maxWidth: 400, boxShadow: '0 12px 40px rgba(0,0,0,0.25)' }}>
+        <BrandLogo size={44} style={{ marginBottom: 20 }} />
         <Typography.Title level={3} style={{ marginBottom: 4 }}>
-          Em Dia
+          Entrar no {BRAND.product}
         </Typography.Title>
-        <Typography.Paragraph type="secondary">Controle de obrigações fiscais e contábeis</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">{BRAND.tagline}</Typography.Paragraph>
         {login.isError && (
           <Alert type="error" showIcon message={login.error.message} style={{ marginBottom: 16 }} />
         )}

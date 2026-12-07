@@ -8,6 +8,7 @@ import 'dayjs/locale/pt-br';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { appTheme } from './views/brand';
 import { ApiError, PASSWORD_CHANGE_EVENT, UNAUTHORIZED_EVENT } from './models/http';
 import { AdminLayout } from './views/components/AdminLayout';
 import { AppLayout } from './views/components/AppLayout';
@@ -60,7 +61,7 @@ function SessionWatcher() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConfigProvider locale={ptBR} theme={{ token: { colorPrimary: '#1f6feb', borderRadius: 6 } }}>
+    <ConfigProvider locale={ptBR} theme={appTheme}>
       <AntApp>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
