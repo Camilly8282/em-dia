@@ -1,0 +1,53 @@
+import { LockOutlined, MailOutlined } from '@ant-design/icons';
+import { Alert, Button, Card, Form, Input, Typography } from 'antd';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthController } from '../../controllers/useAuthController';
+
+export function LoginPage() {
+  const { user, login, hasAdminArea } = useAuthController();
+  const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
+
+  if (user) return <Navigate to={from ?? (hasAdminArea ? '/admin' : '/')} replace />;
+
+  const onFinish = async (v: { email: string; password: string }) => {
+    const me = await login.mutateAsync(v).catch(() => null);
+    if (!me) return;
+    const admin = ['users.view', 'roles.view', 'units.view', 'obligations.manage', 'audit.view'].some((p) =>
+      me.permissions.includes(p),
+    );
+    navigate(from ?? (admin ? '/admin' : '/'), { replace: true });
+  };
+
+  return (
+    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16, background: '#f5f7fa' }}>
+      <Card style={{ width: '100%', maxWidth: 400 }}>
+        <Typography.Title level={3} style={{ marginBottom: 4 }}>
+          Em Dia
+        </Typography.Title>
+        <Typography.Paragraph type="secondary">Controle de obrigações fiscais e contábeis</Typography.Paragraph>
+        {login.isError && (
+          <Alert type="error" showIcon message={login.error.message} style={{ marginBottom: 16 }} />
+        )}
+        <Form layout="vertical" onFinish={onFinish} requiredMark={false} disabled={login.isPending}>
+          <Form.Item
+            name="email"
+            label="E-mail"
+            rules={[
+              { required: true, message: 'Informe o e-mail' },
+              { type: 'email', message: 'E-mail inválido' },
+            ]}
+          >
+            <Input prefix={<MailOutlined />} autoComplete="username" autoFocus />
+          </Form.Item>
+          <Form.Item name="password" label="Senha" rules={[{ required: true, message: 'Informe a senha' }]}>
+            <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" block loading={login.isPending}>
+            Entrar
+          </Button>
+        </Form>
+      </Card>
+    </main>
+  );
+}

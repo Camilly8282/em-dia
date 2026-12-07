@@ -1,14 +1,126 @@
+import '@ant-design/v5-patch-for-react-19';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
+import { App as AntApp, ConfigProvider } from 'antd';
+// Versão ESM do locale: a de `antd/locale` é CommonJS e chega sem tradução via Vite.
+import ptBR from 'antd/es/locale/pt_BR';
+import dayjs from 'dayjs';
+import 'dayjs/locale/pt-br';
+import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { ApiError, UNAUTHORIZED_EVENT } from './models/http';
+import { AdminLayout } from './views/components/AdminLayout';
+import { RequireAuth, RequirePermission } from './views/components/guards';
+import { AdminDashboardPage } from './views/pages/admin/AdminDashboardPage';
+import { AuditPage } from './views/pages/admin/AuditPage';
+import { ObligationTypesPage } from './views/pages/admin/ObligationTypesPage';
+import { RolesPage } from './views/pages/admin/RolesPage';
+import { UnitsPage } from './views/pages/admin/UnitsPage';
+import { UsersPage } from './views/pages/admin/UsersPage';
 import { HomePage } from './views/pages/HomePage';
+import { LoginPage } from './views/pages/LoginPage';
 
-const queryClient = new QueryClient();
+dayjs.locale('pt-br');
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+    },
+  },
+});
+
+const ADMIN_AREA = ['users.view', 'roles.view', 'units.view', 'obligations.manage', 'audit.view'];
+
+/** Sessão expirada em qualquer chamada → limpa o cache e volta para o login. */
+function SessionWatcher() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onUnauthorized = () => {
+      queryClient.setQueryData(['me'], null);
+      if (window.location.pathname !== '/login') navigate('/login', { replace: true });
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, [navigate]);
+  return null;
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <HomePage />
-    </QueryClientProvider>
+    <ConfigProvider locale={ptBR} theme={{ token: { colorPrimary: '#1f6feb', borderRadius: 6 } }}>
+      <AntApp>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <SessionWatcher />
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/"
+                element={
+                  <RequireAuth>
+                    <HomePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth>
+                    <RequirePermission any={ADMIN_AREA}>
+                      <AdminLayout />
+                    </RequirePermission>
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<AdminDashboardPage />} />
+                <Route
+                  path="usuarios"
+                  element={
+                    <RequirePermission any={['users.view']}>
+                      <UsersPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="perfis"
+                  element={
+                    <RequirePermission any={['roles.view']}>
+                      <RolesPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="filiais"
+                  element={
+                    <RequirePermission any={['units.view']}>
+                      <UnitsPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="obrigacoes"
+                  element={
+                    <RequirePermission any={['obligations.manage']}>
+                      <ObligationTypesPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="auditoria"
+                  element={
+                    <RequirePermission any={['audit.view']}>
+                      <AuditPage />
+                    </RequirePermission>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </AntApp>
+    </ConfigProvider>
   </StrictMode>,
 );

@@ -91,11 +91,22 @@ model UserUnit {
   @@map("user_units")
 }
 
+enum Recurrence {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
 model ObligationType {
-  id          String     @id @default(uuid())
-  name        String     @unique
-  description String?
-  active      Boolean    @default(true)
+  id             String     @id @default(uuid())
+  name           String     @unique
+  description    String?
+  /// Regra de prazo: dia do vencimento (1–31). Nulo = prazo definido manualmente em cada entrega.
+  dueDay         Int?       @map("due_day") @db.SmallInt
+  /// Meses após a competência em que vence (0 = no próprio mês, 1 = mês seguinte...).
+  dueMonthOffset Int        @default(1) @map("due_month_offset") @db.SmallInt
+  recurrence     Recurrence @default(MONTHLY)
+  active         Boolean    @default(true)
   deliveries  Delivery[]
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")

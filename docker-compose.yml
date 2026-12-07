@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: emdia
       POSTGRES_DB: emdia
     ports:
-      - "5432:5432"
+      # DB_PORT permite usar outra porta local se já houver um PostgreSQL na 5432
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

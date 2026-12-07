@@ -1,12 +1,57 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { AdminAuditController } from './controllers/admin-audit.controller';
+import { AdminRolesController } from './controllers/admin-roles.controller';
+import { AdminUnitsController } from './controllers/admin-units.controller';
+import { AdminUsersController } from './controllers/admin-users.controller';
+import { AuthController } from './controllers/auth.controller';
+import { AuthGuard } from './controllers/auth.guard';
 import { HealthController } from './controllers/health.controller';
+import { ObligationTypesController } from './controllers/obligation-types.controller';
+import { AdminSummaryModel } from './models/admin-summary.model';
+import { AuditModel } from './models/audit.model';
+import { AuthModel } from './models/auth.model';
 import { DatabaseModule } from './models/database.module';
 import { HealthModel } from './models/health.model';
+import { ObligationTypesModel } from './models/obligation-types.model';
+import { RolesModel } from './models/roles.model';
+import { UnitsModel } from './models/units.model';
+import { UsersModel } from './models/users.model';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] }), DatabaseModule],
-  controllers: [HealthController],
-  providers: [HealthModel],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] }),
+    DatabaseModule,
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET');
+        if (!secret || secret.length < 32) throw new Error('Defina JWT_SECRET (mínimo 32 caracteres) no .env');
+        return { secret };
+      },
+    }),
+  ],
+  controllers: [
+    HealthController,
+    AuthController,
+    AdminUsersController,
+    AdminUnitsController,
+    AdminRolesController,
+    AdminAuditController,
+    ObligationTypesController,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    HealthModel,
+    AuthModel,
+    AuditModel,
+    UsersModel,
+    UnitsModel,
+    RolesModel,
+    ObligationTypesModel,
+    AdminSummaryModel,
+  ],
 })
 export class AppModule {}
