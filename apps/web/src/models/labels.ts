@@ -71,6 +71,8 @@ export const HISTORY_FIELD_LABEL: Record<string, string> = {
   status: 'Status',
   forecastDate: 'Previsão',
   notes: 'Observação',
+  assignee: 'Responsável',
+  created: 'Entrega criada',
 };
 
 /** AAAA-MM-DD (data sem hora) → DD/MM/AAAA, sem conversão de fuso. */
@@ -81,7 +83,8 @@ export const fmtDateKey = (key: string) => {
 
 /** Valor do histórico em texto legível. */
 export function historyValue(field: string, v: string | null) {
-  if (v === null || v === '') return '—';
+  if (v === null || v === '') return field === 'assignee' ? 'sem responsável' : '—';
+  if (field === 'created') return STATUS_LABEL[v as DeliveryStatus] ?? v;
   if (field === 'status') return STATUS_LABEL[v as DeliveryStatus] ?? v;
   if (field === 'forecastDate') return fmtDateKey(v);
   return v;

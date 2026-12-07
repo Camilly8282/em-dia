@@ -227,3 +227,132 @@ export interface DeliveryHistoryEntry {
   changedBy: { id: string; name: string };
   createdAt: string;
 }
+
+// ---------------- Painel da coordenação ----------------
+
+export type ListStatus = 'OVERDUE' | 'DUE_SOON' | DeliveryStatus;
+
+/** Entrega no painel: inclui cliente e CNPJ do estabelecimento. */
+export interface PanelDelivery extends Delivery {
+  unit: { id: string; code: string; name: string; cnpj: string | null; kind: UnitKind };
+  client: { id: string; name: string } | null;
+}
+
+export interface PanelBreakdown {
+  id: string | null;
+  name: string;
+  total: number;
+  completed: number;
+  inProgress: number;
+  overdue: number;
+}
+
+export interface DeadlineRow {
+  obligationTypeId: string;
+  name: string;
+  /** AAAA-MM-DD */
+  dueDate: string;
+  competences: string[];
+  total: number;
+  completed: number;
+  inProgress: number;
+  notStarted: number;
+  overdue: number;
+  daysToDue: number;
+}
+
+export interface PanelSummary {
+  today: string;
+  period: Competence;
+  totals: {
+    total: number;
+    completed: number;
+    inProgress: number;
+    notStarted: number;
+    overdue: number;
+    dueSoon: number;
+    unassigned: number;
+  };
+  obligationsCount: number;
+  unitsCount: number;
+  inProgressOverdue: number;
+  dueSoonByObligation: { name: string; count: number }[];
+  overdueByAssignee: { name: string; count: number }[];
+  attention: PanelDelivery[];
+  attentionTotal: number;
+  todayDeadlines: { name: string; pending: number }[];
+  nextDeadline: { name: string; dueDate: string; pending: number } | null;
+  deadlines: DeadlineRow[];
+  byAssignee: PanelBreakdown[];
+  byClient: PanelBreakdown[];
+}
+
+export interface CalendarDay {
+  date: string;
+  /** 0 = domingo */
+  weekday: number;
+  weekend: boolean;
+  isToday: boolean;
+  holiday: { date: string; name: string; kind: 'holiday' | 'optional' } | null;
+  deadlines: { obligationTypeId: string; name: string; total: number; pending: number; overdue: number }[];
+}
+
+export interface PanelCalendar {
+  today: string;
+  period: Competence;
+  days: CalendarDay[];
+}
+
+export interface PanelList {
+  today: string;
+  period: Competence;
+  total: number;
+  /** Ids das não concluídas do filtro inteiro (para "selecionar todas as pendentes"). */
+  pendingIds: string[];
+  page: number;
+  pageSize: number;
+  items: PanelDelivery[];
+}
+
+export interface PanelOptions {
+  clients: { id: string; name: string }[];
+  units: {
+    id: string;
+    code: string;
+    name: string;
+    cnpj: string | null;
+    active: boolean;
+    responsibleId: string | null;
+    clientName: string | null;
+  }[];
+  obligationTypes: { id: string; name: string; dueDay: number | null; dueMonthOffset: number; recurrence: Recurrence }[];
+  assignees: { id: string; name: string; unitIds: string[] }[];
+}
+
+export interface NewDeliveryInput {
+  unitId: string;
+  obligationTypeId: string;
+  month: number;
+  year: number;
+  dueDate?: string | null;
+  assigneeId?: string | null;
+  notes?: string | null;
+}
+
+export interface GenerateResult {
+  competence: Competence;
+  toCreate: number;
+  existing: number;
+  withoutRule: string[];
+  notApplicable: string[];
+  created: number;
+}
+
+export interface DailyNotice {
+  today: string;
+  period: Competence;
+  todayDeadlines: DeadlineRow[];
+  upcoming: DeadlineRow[];
+  overdueByAssignee: { name: string; count: number }[];
+  overdue: { unit: string; obligation: string; dueDate: string; assignee: string | null; days: number }[];
+}

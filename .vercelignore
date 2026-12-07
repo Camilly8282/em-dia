@@ -1,0 +1,10 @@
+# Nunca enviar segredos nem artefatos locais para a Vercel.
+.env
+.env.*
+!.env.example
+.claude
+.vercel
+node_modules
+**/node_modules
+**/dist
+*.log

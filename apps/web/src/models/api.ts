@@ -4,16 +4,25 @@ import type {
   AuditLog,
   ClientInput,
   ClientTree,
+  DailyNotice,
   CompanyInput,
   Delivery,
   DeliveryHistoryEntry,
   DeliveryUpdate,
+  GenerateResult,
   Me,
   MyDeliveries,
+  NewDeliveryInput,
   ObligationType,
   ObligationTypeInput,
   Page,
+  PanelCalendar,
+  PanelDelivery,
+  PanelList,
+  PanelOptions,
+  PanelSummary,
   Permission,
+  DeliveryStatus,
   ResponsibleOption,
   Role,
   UnitInput,
@@ -87,4 +96,18 @@ export const DeliveriesApi = {
   my: (q: Q) => http<MyDeliveries>(`/dashboard/my-deliveries${qs(q)}`),
   update: (id: string, b: DeliveryUpdate) => http<Delivery>(`/deliveries/${id}`, json('PATCH', b)),
   history: (id: string) => http<DeliveryHistoryEntry[]>(`/deliveries/${id}/history`),
+};
+
+/** Painel da coordenação (rotas do plano: /dashboard/* e /deliveries). */
+export const PanelApi = {
+  summary: (q: Q) => http<PanelSummary>(`/dashboard/summary${qs(q)}`),
+  calendar: (q: Q) => http<PanelCalendar>(`/dashboard/calendar${qs(q)}`),
+  notice: () => http<DailyNotice>('/dashboard/notice'),
+  list: (q: Q) => http<PanelList>(`/deliveries${qs(q)}`),
+  options: () => http<PanelOptions>('/deliveries/options'),
+  create: (b: NewDeliveryInput) => http<PanelDelivery>('/deliveries', json('POST', b)),
+  generate: (b: { month: number; year: number; dryRun: boolean }) =>
+    http<GenerateResult>('/deliveries/generate', json('POST', b)),
+  bulk: (b: { ids: string[]; assigneeId?: string | null; status?: DeliveryStatus }) =>
+    http<{ selected: number; changed: number }>('/deliveries/bulk-update', json('POST', b)),
 };

@@ -22,6 +22,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useObligationTypesController } from '../../../controllers/useAdminControllers';
+import { useAuthController } from '../../../controllers/useAuthController';
 import { useDebounced } from '../../../controllers/useDebounced';
 import { dueRuleLabel, RECURRENCE_LABEL } from '../../../models/labels';
 import type { ObligationType, ObligationTypeInput } from '../../../models/types';
@@ -29,6 +30,9 @@ import { ActiveTag, PageHeader, QueryError } from '../../components/common';
 
 export function ObligationTypesPage() {
   const { message } = App.useApp();
+  const { can } = useAuthController();
+  // A coordenação consulta as regras; só quem tem obligations.manage altera.
+  const canManage = can('obligations.manage');
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<string>('true');
   const debounced = useDebounced(search);
@@ -69,7 +73,7 @@ export function ObligationTypesPage() {
     },
     { title: 'Entregas', dataIndex: 'deliveriesCount', width: 100, align: 'right', responsive: ['lg'] },
     { title: 'Situação', key: 'active', width: 110, render: (_, o) => <ActiveTag active={o.active} /> },
-    {
+    ...(!canManage ? [] : [{
       title: 'Ações',
       key: 'actions',
       width: 130,
@@ -92,18 +96,20 @@ export function ObligationTypesPage() {
           </Popconfirm>
         </Space>
       ),
-    },
+    } satisfies ColumnsType<ObligationType>[number]]),
   ];
 
   return (
     <>
       <PageHeader
-        title="Tipos de obrigação"
-        subtitle="Obrigações fiscais/contábeis e a regra de prazo usada para calcular o vencimento"
+        title="Obrigações e prazos"
+        subtitle="Obrigações fiscais/contábeis e a regra de prazo usada para calcular o vencimento de cada competência"
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>
-            Novo tipo
-          </Button>
+          canManage && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>
+              Nova obrigação
+            </Button>
+          )
         }
       />
       <Card>

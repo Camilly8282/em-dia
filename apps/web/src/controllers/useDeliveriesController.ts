@@ -13,6 +13,8 @@ export interface DeliveryGroup {
   key: string;
   /** Prazo do grupo (AAAA-MM-DD); nulo no grupo de atrasadas. */
   dueDate: string | null;
+  /** Obrigação do grupo (prazo + obrigação, como no modelo); nula no grupo de atrasadas. */
+  obligation: string | null;
   overdue: boolean;
   items: Delivery[];
 }
@@ -89,19 +91,20 @@ export function useMyDeliveriesController() {
     }
   }, [items, tab]);
 
-  /** Atrasadas primeiro (nas abas com pendências); depois agrupadas por data de vencimento. */
+  /** Atrasadas primeiro (nas abas com pendências); depois agrupadas por prazo + obrigação. */
   const groups = useMemo<DeliveryGroup[]>(() => {
     const out: DeliveryGroup[] = [];
     const late = tab === 'completed' ? [] : visible.filter((d) => d.overdue);
-    if (late.length) out.push({ key: 'overdue', dueDate: null, overdue: true, items: late });
-    const byDate = new Map<string, Delivery[]>();
+    if (late.length) out.push({ key: 'overdue', dueDate: null, obligation: null, overdue: true, items: late });
+    const byKey = new Map<string, DeliveryGroup>();
     for (const d of visible) {
       if (late.includes(d)) continue;
-      byDate.set(d.dueDate, [...(byDate.get(d.dueDate) ?? []), d]);
+      const key = `${d.dueDate}|${d.obligationType.name}`;
+      const g = byKey.get(key) ?? { key, dueDate: d.dueDate, obligation: d.obligationType.name, overdue: false, items: [] };
+      g.items.push(d);
+      byKey.set(key, g);
     }
-    for (const [dueDate, list] of [...byDate].sort(([a], [b]) => a.localeCompare(b))) {
-      out.push({ key: dueDate, dueDate, overdue: false, items: list });
-    }
+    out.push(...[...byKey.values()].sort((a, b) => a.key.localeCompare(b.key, 'pt-BR')));
     return out;
   }, [visible, tab]);
 
@@ -153,6 +156,7 @@ export function useDeliveryActions() {
     onSuccess: (_d, vars) =>
       Promise.all([
         qc.invalidateQueries({ queryKey: ['my-deliveries'] }),
+        qc.invalidateQueries({ queryKey: ['panel'] }),
         qc.invalidateQueries({ queryKey: ['delivery-history', vars.id] }),
       ]),
   });

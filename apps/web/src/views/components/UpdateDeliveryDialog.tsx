@@ -142,8 +142,14 @@ export function UpdateDeliveryDialog({
                   children: (
                     <>
                       <Typography.Text>
-                        <strong>{HISTORY_FIELD_LABEL[h.field] ?? h.field}</strong>: {historyValue(h.field, h.from)} →{' '}
-                        {historyValue(h.field, h.to)}
+                        {h.field === 'created' ? (
+                          <strong>{HISTORY_FIELD_LABEL.created}</strong>
+                        ) : (
+                          <>
+                            <strong>{HISTORY_FIELD_LABEL[h.field] ?? h.field}</strong>: {historyValue(h.field, h.from)} →{' '}
+                            {historyValue(h.field, h.to)}
+                          </>
+                        )}
                       </Typography.Text>
                       <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
                         {h.changedBy.name} · {dayjs(h.createdAt).format('DD/MM/YYYY HH:mm')}

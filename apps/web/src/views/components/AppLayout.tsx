@@ -1,27 +1,51 @@
-import { CheckSquareOutlined, KeyOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined,
+  ApartmentOutlined,
+  CheckSquareOutlined,
+  FileDoneOutlined,
+  KeyOutlined,
+  LogoutOutlined,
+  MessageOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { Avatar, Button, Dropdown, Grid, Layout, Menu, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { roleLabel } from '../../models/labels';
-import { BrandLogo, BrandMark } from '../brand';
+import { BRAND, BrandLogo, BrandMark } from '../brand';
+import { TutorialModal, useTutorial } from './Tutorial';
 
 const { Header, Content } = Layout;
 
-/** Layout do app (menu superior). A área administrativa tem layout próprio. */
+/**
+ * Layout do dia a dia, no formato do modelo: cabeçalho com a marca e abas
+ * Painel · Minhas entregas · Obrigações e prazos · Empresas · Aviso no WhatsApp (conforme o perfil).
+ * A área administrativa continua com layout próprio (/admin), como pede o plano.
+ */
 export function AppLayout() {
-  const { user, hasAdminArea, logout } = useAuthController();
+  const { user, can, hasAdminArea, logout } = useAuthController();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.md;
+  const coordination = can('deliveries.view_all');
+  const tutorial = useTutorial(user?.id);
 
-  const items: MenuProps['items'] = [
-    { key: '/', icon: <CheckSquareOutlined />, label: <Link to="/">Minhas entregas</Link> },
-    ...(hasAdminArea
-      ? [{ key: '/admin', icon: <SettingOutlined />, label: <Link to="/admin">Administração</Link> }]
-      : []),
+  const tabs: { key: string; label: string; icon: React.ReactNode; show: boolean }[] = [
+    { key: '/painel', label: 'Painel', icon: <AppstoreOutlined />, show: coordination },
+    { key: '/', label: 'Minhas entregas', icon: <CheckSquareOutlined />, show: true },
+    { key: '/obrigacoes', label: 'Obrigações e prazos', icon: <FileDoneOutlined />, show: coordination || can('obligations.manage') },
+    { key: '/empresas', label: 'Empresas', icon: <ApartmentOutlined />, show: can('units.view') },
+    { key: '/aviso', label: 'Aviso no WhatsApp', icon: <MessageOutlined />, show: coordination },
+    { key: '/admin', label: 'Administração', icon: <SettingOutlined />, show: hasAdminArea },
   ];
+  const items: MenuProps['items'] = tabs
+    .filter((t) => t.show)
+    .map((t) => ({ key: t.key, icon: t.icon, label: <Link to={t.key}>{t.label}</Link> }));
+  const selected = tabs.find((t) => t.key !== '/' && pathname.startsWith(t.key))?.key ?? '/';
 
   const onLogout = async () => {
     await logout.mutateAsync().catch(() => undefined);
@@ -32,25 +56,25 @@ export function AppLayout() {
     <Layout style={{ minHeight: '100vh' }}>
       <Header
         style={{
-          padding: isMobile ? '0 8px' : '0 24px',
+          padding: isMobile ? '0 12px' : '0 32px',
           display: 'flex',
           alignItems: 'center',
-          gap: 16,
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
+          gap: 12,
+          height: 60,
+          lineHeight: '60px',
         }}
       >
-        <Link to="/" aria-label="Em Dia — CF Contabilidade, início" style={{ whiteSpace: 'nowrap', display: 'flex' }}>
+        <Link to={coordination ? '/painel' : '/'} aria-label="Em Dia — CF Contabilidade, início" style={{ display: 'flex', flex: 1, minWidth: 0 }}>
           {isMobile ? <BrandMark size={32} inverted /> : <BrandLogo size={34} inverted />}
         </Link>
-        <Menu
-          theme="dark"
-          mode="horizontal"
-          selectedKeys={[pathname.startsWith('/admin') ? '/admin' : '/']}
-          items={items}
-          style={{ flex: 1, minWidth: 0, borderBottom: 0 }}
-        />
+        <Button
+          ghost
+          icon={<QuestionCircleOutlined />}
+          onClick={tutorial.show}
+          style={{ borderColor: 'rgba(255,255,255,0.45)' }}
+        >
+          {!isMobile && 'Ver tutorial'}
+        </Button>
         <Dropdown
           trigger={['click']}
           menu={{
@@ -63,7 +87,9 @@ export function AppLayout() {
         >
           <Button type="text" style={{ height: 'auto', padding: '4px 8px', color: '#fff' }} aria-label="Menu do usuário">
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Avatar size="small" icon={<UserOutlined />} />
+              <Avatar size="small" style={{ background: BRAND.royal }} icon={!user?.name ? <UserOutlined /> : undefined}>
+                {user?.name?.[0]?.toUpperCase()}
+              </Avatar>
               {!isMobile && (
                 <span style={{ textAlign: 'left', lineHeight: 1.2 }}>
                   <span style={{ display: 'block' }}>{user?.name}</span>
@@ -76,9 +102,19 @@ export function AppLayout() {
           </Button>
         </Dropdown>
       </Header>
-      <Content style={{ padding: isMobile ? 12 : 24, maxWidth: 1280, width: '100%', margin: '0 auto' }}>
+
+      <nav
+        aria-label="Seções"
+        style={{ background: '#fff', borderBottom: '1px solid #e8ebf2', position: 'sticky', top: 0, zIndex: 15, padding: isMobile ? 0 : '0 20px' }}
+      >
+        <Menu mode="horizontal" selectedKeys={[selected]} items={items} style={{ borderBottom: 0, maxWidth: 1240, margin: '0 auto', fontWeight: 500 }} />
+      </nav>
+
+      <Content style={{ padding: isMobile ? '16px 12px' : '28px 32px', maxWidth: 1240, width: '100%', margin: '0 auto' }}>
         <Outlet />
       </Content>
+
+      <TutorialModal open={tutorial.open} onClose={tutorial.close} coordination={coordination} />
     </Layout>
   );
 }

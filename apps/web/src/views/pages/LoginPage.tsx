@@ -4,13 +4,16 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { authBackground, BRAND, BrandLogo } from '../brand';
 
+/** Tela inicial: a coordenação cai no Painel; quem só tem as próprias entregas, em Minhas entregas. */
+const homeFor = (permissions: string[]) => (permissions.includes('deliveries.view_all') ? '/painel' : '/');
+
 export function LoginPage() {
-  const { user, login, hasAdminArea } = useAuthController();
+  const { user, login } = useAuthController();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
 
   if (user) {
-    const to = user.mustChangePassword ? '/alterar-senha' : (from ?? (hasAdminArea ? '/admin' : '/'));
+    const to = user.mustChangePassword ? '/alterar-senha' : (from ?? homeFor(user.permissions));
     return <Navigate to={to} replace />;
   }
 
@@ -18,10 +21,7 @@ export function LoginPage() {
     const me = await login.mutateAsync(v).catch(() => null);
     if (!me) return;
     if (me.mustChangePassword) return navigate('/alterar-senha', { replace: true });
-    const admin = ['users.view', 'roles.view', 'units.view', 'obligations.manage', 'audit.view'].some((p) =>
-      me.permissions.includes(p),
-    );
-    navigate(from ?? (admin ? '/admin' : '/'), { replace: true });
+    navigate(from ?? homeFor(me.permissions), { replace: true });
   };
 
   return (

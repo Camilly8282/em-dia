@@ -108,7 +108,7 @@ export function AdminLayout() {
             trigger={['click']}
             menu={{
               items: [
-                { key: 'app', label: <Link to="/">Ir para Minhas entregas</Link> },
+                { key: 'app', label: <Link to="/">Voltar ao sistema</Link> },
                 { key: 'password', icon: <KeyOutlined />, label: <Link to="/alterar-senha">Alterar senha</Link> },
                 { type: 'divider' },
                 { key: 'logout', icon: <LogoutOutlined />, label: 'Sair', onClick: onLogout },

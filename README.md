@@ -27,11 +27,20 @@ Portas ocupadas? Ajuste `PORT` (API) e `DB_PORT` (PostgreSQL do compose) no `.en
   com senha temporária), perfis e matriz de permissões, filiais, tipos de obrigação com regra de prazo
   e auditoria com filtros.
 - Alterar senha (`/alterar-senha`), obrigatória no primeiro acesso com senha temporária.
-- Minhas entregas (`/`): competência (padrão: mês anterior), indicadores, entregas agrupadas por
-  vencimento com atrasadas primeiro, abas Pendentes/Atrasadas/Concluídas/Todas, filtros por filial,
-  obrigação e responsável, visão da equipe (quem tem `deliveries.view_all`), ações rápidas
-  Iniciar/Concluir e diálogo de atualização (status, previsão, observação) com histórico.
-  A seed cria entregas fictícias para a competência atual do painel e a anterior.
+- Painel da coordenação (`/painel`, quem tem `deliveries.view_all`): mês de vencimento com % concluído,
+  entregas do mês, em andamento, vencem nos próximos 7 dias e atrasadas (por colaboradora), lista
+  "Precisa da sua atenção", calendário do mês com fins de semana e feriados de Manaus, obrigações do mês,
+  barras por colaboradora e por empresa, lista de entregas com busca por nome/CNPJ e filtros (empresa,
+  obrigação, responsável, situação), seleção em lote (concluir ou reatribuir), nova entrega e
+  "Gerar entregas do mês" (prévia antes de criar).
+- Minhas entregas (`/`): resumo de pendentes e concluídas, cartão de atrasadas, grupos recolhíveis por
+  prazo + obrigação com atrasadas primeiro, abas Pendentes/Atrasadas/Concluídas/Todas, filtros, visão da
+  equipe, ações rápidas Iniciar/Concluir e diálogo de atualização (status, previsão, observação) com histórico.
+- Obrigações e prazos (`/obrigacoes`): regras de prazo (edição só com `obligations.manage`).
+- Empresas (`/empresas`): clientes → empresas (raiz do CNPJ) → estabelecimentos.
+- Aviso no WhatsApp (`/aviso`): resumo do dia pronto para copiar ou abrir no WhatsApp (o envio é manual).
+- Tutorial de primeiro acesso (botão "Ver tutorial" no topo).
+- A seed cria dados fictícios (clientes, CNPJs e entregas) para testar.
 
 ## Estrutura
 - `apps/api`: NestJS + Prisma + PostgreSQL (MVC, ver docs/architecture.md)

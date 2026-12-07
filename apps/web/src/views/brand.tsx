@@ -20,8 +20,11 @@ export const appTheme: ThemeConfig = {
     colorPrimary: BRAND.royal,
     colorLink: BRAND.royal,
     colorInfo: BRAND.royal,
-    borderRadius: 6,
+    borderRadius: 8,
+    borderRadiusLG: 12,
     colorBgLayout: BRAND.page,
+    fontFamily: '"Segoe UI", Inter, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif',
+    colorTextHeading: BRAND.navy,
   },
   components: {
     Layout: { headerBg: BRAND.navy, siderBg: '#ffffff' },

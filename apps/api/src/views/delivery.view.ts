@@ -1,5 +1,6 @@
 import type { DeliveryHistory } from '@prisma/client';
 import type { DeliveryWithRelations } from '../models/deliveries.model';
+import type { PanelDelivery } from '../models/panel.model';
 import { daysUntil } from '../models/delivery-rules';
 import { isOverdue, toDateKey, todayInManaus } from '../models/delivery-status.model';
 
@@ -33,6 +34,17 @@ export const DeliveryView = {
       to: h.newValue,
       changedBy: h.changedBy,
       createdAt: h.createdAt.toISOString(),
+    };
+  },
+};
+
+/** Entrega no painel da coordenação: inclui cliente, CNPJ e tipo do estabelecimento. */
+export const PanelDeliveryView = {
+  render(d: PanelDelivery, today: string = todayInManaus()) {
+    return {
+      ...DeliveryView.render(d, today),
+      unit: { id: d.unit.id, code: d.unit.code, name: d.unit.name, cnpj: d.unit.cnpj, kind: d.unit.kind },
+      client: d.unit.company?.client ?? null,
     };
   },
 };

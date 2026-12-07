@@ -22,6 +22,8 @@ import { UsersPage } from './views/pages/admin/UsersPage';
 import { ChangePasswordPage } from './views/pages/ChangePasswordPage';
 import { LoginPage } from './views/pages/LoginPage';
 import { MyDeliveriesPage } from './views/pages/MyDeliveriesPage';
+import { NoticePage } from './views/pages/NoticePage';
+import { PanelPage } from './views/pages/PanelPage';
 
 dayjs.locale('pt-br');
 
@@ -85,6 +87,38 @@ createRoot(document.getElementById('root')!).render(
                 }
               >
                 <Route index element={<MyDeliveriesPage />} />
+                <Route
+                  path="painel"
+                  element={
+                    <RequirePermission any={['deliveries.view_all']}>
+                      <PanelPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="obrigacoes"
+                  element={
+                    <RequirePermission any={['deliveries.view_all', 'obligations.manage']}>
+                      <ObligationTypesPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="empresas"
+                  element={
+                    <RequirePermission any={['units.view']}>
+                      <ClientsPage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="aviso"
+                  element={
+                    <RequirePermission any={['deliveries.view_all']}>
+                      <NoticePage />
+                    </RequirePermission>
+                  }
+                />
               </Route>
               <Route
                 path="/admin"
