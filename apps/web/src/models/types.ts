@@ -5,6 +5,8 @@ export interface Me {
   role: { id: string; name: string };
   permissions: string[];
   unitIds: string[];
+  /** true enquanto estiver com senha temporária: o sistema exige a troca antes de liberar o resto. */
+  mustChangePassword: boolean;
 }
 
 export interface Page<T> {
@@ -26,6 +28,8 @@ export interface User {
   name: string;
   email: string;
   active: boolean;
+  /** Ainda com a senha temporária gerada pelo administrador. */
+  pendingPasswordChange: boolean;
   role: { id: string; name: string };
   units: UnitOption[];
   createdAt: string;

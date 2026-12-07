@@ -18,6 +18,9 @@ export function HomePage() {
               <Button type="primary">Área administrativa</Button>
             </Link>
           )}
+          <Link to="/alterar-senha">
+            <Button>Alterar senha</Button>
+          </Link>
           <Button
             onClick={async () => {
               await logout.mutateAsync().catch(() => undefined);

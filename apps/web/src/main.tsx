@@ -8,7 +8,7 @@ import 'dayjs/locale/pt-br';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { ApiError, UNAUTHORIZED_EVENT } from './models/http';
+import { ApiError, PASSWORD_CHANGE_EVENT, UNAUTHORIZED_EVENT } from './models/http';
 import { AdminLayout } from './views/components/AdminLayout';
 import { RequireAuth, RequirePermission } from './views/components/guards';
 import { AdminDashboardPage } from './views/pages/admin/AdminDashboardPage';
@@ -17,6 +17,7 @@ import { ObligationTypesPage } from './views/pages/admin/ObligationTypesPage';
 import { RolesPage } from './views/pages/admin/RolesPage';
 import { UnitsPage } from './views/pages/admin/UnitsPage';
 import { UsersPage } from './views/pages/admin/UsersPage';
+import { ChangePasswordPage } from './views/pages/ChangePasswordPage';
 import { HomePage } from './views/pages/HomePage';
 import { LoginPage } from './views/pages/LoginPage';
 
@@ -41,8 +42,17 @@ function SessionWatcher() {
       queryClient.setQueryData(['me'], null);
       if (window.location.pathname !== '/login') navigate('/login', { replace: true });
     };
+    // A API exigiu troca de senha (ex.: administrador redefiniu o acesso): recarrega o usuário e vai para a troca.
+    const onPasswordChange = () => {
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+      navigate('/alterar-senha', { replace: true });
+    };
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    window.addEventListener(PASSWORD_CHANGE_EVENT, onPasswordChange);
+    return () => {
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+      window.removeEventListener(PASSWORD_CHANGE_EVENT, onPasswordChange);
+    };
   }, [navigate]);
   return null;
 }
@@ -56,6 +66,14 @@ createRoot(document.getElementById('root')!).render(
             <SessionWatcher />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/alterar-senha"
+                element={
+                  <RequireAuth>
+                    <ChangePasswordPage />
+                  </RequireAuth>
+                }
+              />
               <Route
                 path="/"
                 element={

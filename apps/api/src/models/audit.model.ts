@@ -11,6 +11,7 @@ export type AuditAction =
   | 'LOGIN_FAILED'
   | 'LOGOUT'
   | 'PASSWORD_RESET'
+  | 'PASSWORD_CHANGE'
   | 'PERMISSION_CHANGE'
   | 'UNITS_CHANGE';
 

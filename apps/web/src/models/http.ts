@@ -3,6 +3,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -10,6 +11,8 @@ export class ApiError extends Error {
 
 /** Disparado quando a sessão expira; o roteador escuta e manda para o login. */
 export const UNAUTHORIZED_EVENT = 'emdia:unauthorized';
+/** Disparado quando a API exige a troca da senha temporária. */
+export const PASSWORD_CHANGE_EVENT = 'emdia:password-change-required';
 
 /** Model: único ponto de acesso HTTP à API. */
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
@@ -23,7 +26,10 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     if (res.status === 401 && !path.startsWith('/auth/login')) {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
-    throw new ApiError(res.status, body.message ?? `Erro ${res.status}`);
+    if (res.status === 403 && body.code === 'PASSWORD_CHANGE_REQUIRED') {
+      window.dispatchEvent(new Event(PASSWORD_CHANGE_EVENT));
+    }
+    throw new ApiError(res.status, body.message ?? `Erro ${res.status}`, body.code);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;

@@ -22,6 +22,9 @@ export const Public = () => SetMetadata(PUBLIC_KEY, true);
 export const RequirePermissions = (...keys: PermissionKey[]) => SetMetadata(ALL_KEY, keys);
 /** Exige AO MENOS UMA das permissões listadas. */
 export const RequireAnyPermission = (...keys: PermissionKey[]) => SetMetadata(ANY_KEY, keys);
+/** Rota liberada mesmo com senha temporária pendente de troca (me, logout, alterar senha). */
+const TEMP_PASSWORD_KEY = 'allowTemporaryPassword';
+export const AllowWithTemporaryPassword = () => SetMetadata(TEMP_PASSWORD_KEY, true);
 
 export type AuthedRequest = Request & { user?: AuthUser };
 
@@ -53,6 +56,13 @@ export class AuthGuard implements CanActivate {
     const user = token ? await this.auth.fromToken(token) : null;
     if (!user) throw new UnauthorizedException('Sessão expirada. Entre novamente.');
     req.user = user;
+
+    if (user.mustChangePassword && !this.reflector.getAllAndOverride<boolean>(TEMP_PASSWORD_KEY, targets)) {
+      throw new ForbiddenException({
+        message: 'Troque a senha temporária para continuar.',
+        code: 'PASSWORD_CHANGE_REQUIRED',
+      });
+    }
 
     const all = this.reflector.getAllAndOverride<PermissionKey[]>(ALL_KEY, targets) ?? [];
     const any = this.reflector.getAllAndOverride<PermissionKey[]>(ANY_KEY, targets) ?? [];

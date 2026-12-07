@@ -84,7 +84,21 @@ export function UsersPage() {
           </Tooltip>
         ),
     },
-    { title: 'Situação', key: 'active', width: 110, render: (_, u) => <ActiveTag active={u.active} /> },
+    {
+      title: 'Situação',
+      key: 'active',
+      width: 150,
+      render: (_, u) => (
+        <Space size={[0, 4]} wrap>
+          <ActiveTag active={u.active} />
+          {u.active && u.pendingPasswordChange && (
+            <Tooltip title="Ainda não trocou a senha temporária">
+              <Tag color="gold">Primeiro acesso pendente</Tag>
+            </Tooltip>
+          )}
+        </Space>
+      ),
+    },
     {
       title: 'Ações',
       key: 'actions',

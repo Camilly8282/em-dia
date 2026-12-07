@@ -8,11 +8,15 @@ export function LoginPage() {
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
 
-  if (user) return <Navigate to={from ?? (hasAdminArea ? '/admin' : '/')} replace />;
+  if (user) {
+    const to = user.mustChangePassword ? '/alterar-senha' : (from ?? (hasAdminArea ? '/admin' : '/'));
+    return <Navigate to={to} replace />;
+  }
 
   const onFinish = async (v: { email: string; password: string }) => {
     const me = await login.mutateAsync(v).catch(() => null);
     if (!me) return;
+    if (me.mustChangePassword) return navigate('/alterar-senha', { replace: true });
     const admin = ['users.view', 'roles.view', 'units.view', 'obligations.manage', 'audit.view'].some((p) =>
       me.permissions.includes(p),
     );

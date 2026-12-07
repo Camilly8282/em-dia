@@ -30,6 +30,12 @@ export function useAuthController() {
     },
   });
 
+  const changePassword = useMutation({
+    mutationFn: ({ currentPassword, newPassword }: { currentPassword: string; newPassword: string }) =>
+      AuthApi.changePassword(currentPassword, newPassword),
+    onSuccess: (user) => qc.setQueryData(['me'], user),
+  });
+
   const user = me.data ?? null;
   const can = (perm: string) => !!user?.permissions.includes(perm);
   const canAny = (perms: string[]) => perms.some(can);
@@ -41,7 +47,9 @@ export function useAuthController() {
     can,
     canAny,
     hasAdminArea: canAny(ADMIN_AREA_PERMISSIONS),
+    mustChangePassword: !!user?.mustChangePassword,
     login,
     logout,
+    changePassword,
   };
 }

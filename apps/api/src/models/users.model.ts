@@ -100,6 +100,7 @@ export class UsersModel {
           roleId: input.roleId,
           active: input.active ?? true,
           passwordHash: await AuthModel.hashPassword(temporaryPassword),
+          mustChangePassword: true,
           units: { create: [...new Set(input.unitIds)].map((unitId) => ({ unitId })) },
         },
         include,
@@ -181,7 +182,12 @@ export class UsersModel {
     const temporaryPassword = AuthModel.temporaryPassword();
     await this.prisma.user.update({
       where: { id },
-      data: { passwordHash: await AuthModel.hashPassword(temporaryPassword) },
+      // Senha temporária: obriga a troca no próximo acesso e encerra as sessões abertas.
+      data: {
+        passwordHash: await AuthModel.hashPassword(temporaryPassword),
+        mustChangePassword: true,
+        passwordChangedAt: new Date(),
+      },
     });
     await this.audit.log({
       userId: actor.id,

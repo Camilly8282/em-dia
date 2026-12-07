@@ -11,6 +11,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (loading) return <FullPageSpin />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Senha temporária: só a tela de troca fica liberada (a API aplica a mesma regra).
+  if (user.mustChangePassword && location.pathname !== '/alterar-senha') {
+    return <Navigate to="/alterar-senha" replace />;
+  }
   return <>{children}</>;
 }
 

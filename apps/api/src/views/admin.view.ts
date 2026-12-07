@@ -12,6 +12,7 @@ export const UserView = {
       name: u.name,
       email: u.email,
       active: u.active,
+      pendingPasswordChange: u.mustChangePassword,
       role: u.role,
       units: u.units.map((x) => x.unit),
       createdAt: iso(u.createdAt),

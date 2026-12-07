@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Em Dia</title>
+    <meta name="color-scheme" content="light" />
+    <style>
+      /* O tema do Ant Design é claro: fixa o fundo para não herdar o modo escuro do sistema. */
+      body { margin: 0; background: #f5f7fa; color: rgba(0, 0, 0, 0.88); }
+      /* Texto só para leitores de tela */
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

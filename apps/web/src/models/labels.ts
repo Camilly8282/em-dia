@@ -29,6 +29,7 @@ export const ACTION_LABEL: Record<string, string> = {
   LOGIN_FAILED: 'Login recusado',
   LOGOUT: 'Saída',
   PASSWORD_RESET: 'Redefinição de acesso',
+  PASSWORD_CHANGE: 'Troca de senha',
   PERMISSION_CHANGE: 'Alteração de permissão',
   UNITS_CHANGE: 'Alteração de filiais',
 };

@@ -50,6 +50,10 @@ model User {
   name         String
   email        String     @unique
   passwordHash String     @map("password_hash")
+  /// true enquanto o usuário estiver com senha temporária (criada/redefinida pelo administrador).
+  mustChangePassword Boolean @default(false) @map("must_change_password")
+  /// Sessões emitidas antes desta data deixam de valer (troca ou redefinição de senha).
+  passwordChangedAt  DateTime? @map("password_changed_at")
   roleId       String     @map("role_id")
   role         Role       @relation(fields: [roleId], references: [id])
   active       Boolean    @default(true)

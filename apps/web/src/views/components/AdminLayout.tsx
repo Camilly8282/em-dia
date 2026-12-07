@@ -3,6 +3,7 @@ import {
   AuditOutlined,
   DashboardOutlined,
   FileDoneOutlined,
+  KeyOutlined,
   LogoutOutlined,
   MenuOutlined,
   SafetyCertificateOutlined,
@@ -112,6 +113,7 @@ export function AdminLayout() {
             menu={{
               items: [
                 { key: 'app', label: <Link to="/">Ir para Minhas entregas</Link> },
+                { key: 'password', icon: <KeyOutlined />, label: <Link to="/alterar-senha">Alterar senha</Link> },
                 { type: 'divider' },
                 { key: 'logout', icon: <LogoutOutlined />, label: 'Sair', onClick: onLogout },
               ],

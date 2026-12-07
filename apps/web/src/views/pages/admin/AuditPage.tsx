@@ -146,9 +146,19 @@ const FIELD_LABEL: Record<string, string> = {
   dueDay: 'Dia do vencimento',
   dueMonthOffset: 'Meses após a competência',
   recurrence: 'Recorrência',
+  wasTemporary: 'Era senha temporária',
 };
 
-const show = (v: unknown) => (Array.isArray(v) ? `${v.length} item(ns)` : v === null || v === '' ? '—' : String(v));
+const show = (v: unknown) =>
+  Array.isArray(v)
+    ? `${v.length} item(ns)`
+    : typeof v === 'boolean'
+      ? v
+        ? 'Sim'
+        : 'Não'
+      : v === null || v === ''
+        ? '—'
+        : String(v);
 
 function isChanges(d: unknown): d is Changes {
   return (

@@ -9,6 +9,7 @@ export const AuthView = {
       role: { id: u.roleId, name: u.roleName },
       permissions: u.permissions,
       unitIds: u.unitIds,
+      mustChangePassword: u.mustChangePassword,
     };
   },
 };
