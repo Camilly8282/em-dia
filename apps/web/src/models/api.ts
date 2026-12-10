@@ -31,6 +31,29 @@ import type {
   UserInput,
 } from './types';
 
+/** Resultado do alerta diário por e-mail (prévia ou envio). */
+export interface AlertRun {
+  today: string;
+  configured: boolean;
+  status: 'preview' | 'not_configured' | 'already_sent' | 'sent';
+  sent: number;
+  failed: string[];
+  recipients: {
+    name: string;
+    email: string;
+    audience: 'assignee' | 'coordination';
+    overdue: number;
+    today: number;
+    soon: number;
+    total: number;
+  }[];
+}
+
+export const AlertsApi = {
+  preview: () => http<AlertRun>('/admin/alerts/preview'),
+  send: () => http<AlertRun>('/admin/alerts/send', json('POST')),
+};
+
 type Q = Record<string, string | number | boolean | undefined | null>;
 
 export const AuthApi = {

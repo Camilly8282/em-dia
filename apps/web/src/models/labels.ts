@@ -22,6 +22,7 @@ export const MODULE_LABEL: Record<string, string> = {
 
 export const ACTION_LABEL: Record<string, string> = {
   CREATE: 'Criação',
+  ALERT_EMAIL: 'Alerta por e-mail',
   UPDATE: 'Edição',
   ACTIVATE: 'Ativação',
   DEACTIVATE: 'Desativação',
@@ -36,6 +37,7 @@ export const ACTION_LABEL: Record<string, string> = {
 
 export const RESOURCE_LABEL: Record<string, string> = {
   USER: 'Usuário',
+  ALERT: 'Alertas',
   CLIENT: 'Cliente',
   COMPANY: 'Empresa',
   UNIT: 'Estabelecimento',

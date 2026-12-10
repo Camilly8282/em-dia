@@ -1,7 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "regions": ["gru1"],
+  "regions": [
+    "gru1"
+  ],
   "installCommand": "npm install",
   "buildCommand": "npx prisma generate --schema apps/api/prisma/schema.prisma && npm run build",
   "outputDirectory": "apps/web/dist",
@@ -12,7 +14,19 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/v1/cron/alerts",
+      "schedule": "0 12 * * *"
+    }
   ]
 }

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AdminAuditController } from './controllers/admin-audit.controller';
+import { AlertsController } from './controllers/alerts.controller';
 import { AdminClientsController } from './controllers/admin-clients.controller';
 import { AdminRolesController } from './controllers/admin-roles.controller';
 import { AdminUnitsController } from './controllers/admin-units.controller';
@@ -14,6 +15,8 @@ import { PanelController } from './controllers/panel.controller';
 import { HealthController } from './controllers/health.controller';
 import { ObligationTypesController } from './controllers/obligation-types.controller';
 import { AdminSummaryModel } from './models/admin-summary.model';
+import { AlertsModel } from './models/alerts.model';
+import { MailerService } from './models/mailer.service';
 import { AuditModel } from './models/audit.model';
 import { AuthModel } from './models/auth.model';
 import { ClientsModel } from './models/clients.model';
@@ -50,6 +53,7 @@ import { UsersModel } from './models/users.model';
     ObligationTypesController,
     PanelController,
     DeliveriesController,
+    AlertsController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -64,6 +68,8 @@ import { UsersModel } from './models/users.model';
     AdminSummaryModel,
     DeliveriesModel,
     PanelModel,
+    MailerService,
+    AlertsModel,
   ],
 })
 export class AppModule {}

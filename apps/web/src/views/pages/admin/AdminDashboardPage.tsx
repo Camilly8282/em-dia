@@ -13,6 +13,7 @@ import { useAdminSummary } from '../../../controllers/useAdminControllers';
 import { useAuthController } from '../../../controllers/useAuthController';
 import { ACTION_LABEL, fmtDateTime, RESOURCE_LABEL } from '../../../models/labels';
 import { PageHeader, QueryError } from '../../components/common';
+import { EmailAlertsCard } from '../../components/EmailAlertsCard';
 
 export function AdminDashboardPage() {
   const { can } = useAuthController();
@@ -101,6 +102,12 @@ export function AdminDashboardPage() {
             </Card>
           </Col>
         </Row>
+      )}
+
+      {can('settings.manage') && (
+        <div style={{ marginTop: 16 }}>
+          <EmailAlertsCard />
+        </div>
       )}
     </>
   );
