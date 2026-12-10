@@ -193,7 +193,7 @@ export function ObligationTables({
           <section key={g.key} aria-label={`${g.name}, prazo ${ddmm(g.dueDate)}`} style={{ borderTop: '1px solid #eef0f5' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 16px', padding: '14px 24px 10px' }}>
               <span style={{ flex: '1 1 260px' }}>
-                <strong style={{ fontSize: 17, color: BRAND.navy }}>{g.name}</strong>
+                <strong style={{ fontSize: 17, color: BRAND.ink }}>{g.name}</strong>
                 <span style={{ color: 'rgba(0,0,0,0.55)', marginInlineStart: 8 }}>
                   prazo {ddmm(g.dueDate)} ({weekdayShort(g.dueDate)}) · competência {competenceLabel(g.competence)}
                 </span>

@@ -151,7 +151,7 @@ export function PanelPage() {
       <Flex justify="space-between" align="flex-end" gap={12} wrap style={{ marginBottom: 20 }}>
         <div>
           <Typography.Title level={2} style={{ margin: 0, fontWeight: 700 }}>
-            Painel de <span style={{ color: BRAND.royal }}>{monthTitle(s.period)}</span>
+            Painel de <span style={{ color: BRAND.accent }}>{monthTitle(s.period)}</span>
           </Typography.Title>
           <Typography.Text type="secondary" style={{ fontSize: 15 }}>
             Hoje é {dayjs(s.today).format('dddd, DD/MM/YYYY')}.
@@ -204,7 +204,7 @@ export function PanelPage() {
           <Card style={{ marginBottom: 16 }} styles={{ body: { padding: '20px 24px' } }}>
             <Typography.Text style={{ fontWeight: 500, color: 'rgba(0,0,0,0.65)' }}>Concluídas</Typography.Text>
             <Flex align="baseline" gap={16} wrap>
-              <span style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1, color: BRAND.navy, fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1, color: BRAND.ink, fontVariantNumeric: 'tabular-nums' }}>
                 {pct}
                 <span style={{ fontSize: 32 }}>%</span>
               </span>
@@ -503,7 +503,7 @@ export function PanelPage() {
             gap: 8,
             padding: '10px 12px 10px 20px',
             borderRadius: 14,
-            background: BRAND.navy,
+            background: BRAND.ink,
             color: '#fff',
             boxShadow: '0 10px 30px rgba(15,23,42,.35)',
             maxWidth: 'calc(100vw - 24px)',
@@ -617,7 +617,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
           {days.map((d) => (
             <div key={d.date} style={{ textAlign: 'center' }}>
               {d.isToday && (
-                <span style={{ background: BRAND.navy, color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 4, padding: '1px 5px' }}>hoje</span>
+                <span style={{ background: BRAND.ink, color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 4, padding: '1px 5px' }}>hoje</span>
               )}
             </div>
           ))}
@@ -650,7 +650,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
                   aria-label={tip}
                   style={{
                     background: off ? STATE_COLOR.weekend : undefined,
-                    borderInlineStart: d.isToday ? `2px solid ${BRAND.navy}` : undefined,
+                    borderInlineStart: d.isToday ? `2px solid ${BRAND.ink}` : undefined,
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -665,8 +665,8 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
                         width: 10,
                         height: 10,
                         borderRadius: 10,
-                        border: `2px solid ${x.overdue ? STATE_COLOR.overdue : x.pending ? BRAND.navy : BRAND.navy}`,
-                        background: x.overdue ? STATE_COLOR.overdue : x.pending ? '#fff' : BRAND.navy,
+                        border: `2px solid ${x.overdue ? STATE_COLOR.overdue : x.pending ? BRAND.ink : BRAND.ink}`,
+                        background: x.overdue ? STATE_COLOR.overdue : x.pending ? '#fff' : BRAND.ink,
                       }}
                     />
                   ))}
@@ -685,9 +685,9 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
         <div style={{ marginTop: 8 }}>
           <Legend
             items={[
-              { color: BRAND.navy, label: 'Prazo a vencer', outline: true },
+              { color: BRAND.ink, label: 'Prazo a vencer', outline: true },
               { color: STATE_COLOR.overdue, label: 'Prazo com atraso' },
-              { color: BRAND.navy, label: 'Prazo cumprido' },
+              { color: BRAND.ink, label: 'Prazo cumprido' },
               { color: '#d5d9e4', label: 'Sem expediente' },
             ]}
           />
@@ -701,7 +701,7 @@ function DeadlineLine({ row: d, compact, onClick }: { row: DeadlineRow; compact:
   const pending = d.total - d.completed;
   const status = (
     <span style={{ fontSize: 13, color: 'rgba(0,0,0,0.6)' }}>
-      {pending ? plural(pending, 'pendente', 'pendentes') : <span style={{ color: BRAND.navy, fontWeight: 600 }}>✓ tudo entregue</span>}
+      {pending ? plural(pending, 'pendente', 'pendentes') : <span style={{ color: BRAND.ink, fontWeight: 600 }}>✓ tudo entregue</span>}
       <span style={{ display: 'block' }}>
         {d.overdue ? <OverduePill count={d.overdue} /> : pending ? dueIn(d.daysToDue) : null}
       </span>

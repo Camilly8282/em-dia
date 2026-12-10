@@ -135,7 +135,7 @@ export function StatTile({
       <Typography.Text style={{ color: fg ?? 'rgba(0,0,0,0.65)', fontWeight: 500 }}>
         {icon} {title}
       </Typography.Text>
-      <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.25, color: fg ?? BRAND.navy, fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.25, color: fg ?? BRAND.ink, fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </div>
       {hint && <div style={{ fontSize: 13, color: fg ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)', flex: 1 }}>{hint}</div>}

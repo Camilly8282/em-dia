@@ -2,7 +2,7 @@ import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
-import { authBackground, BRAND, BrandLogo } from '../brand';
+import { authBackground, BRAND, BrandHero } from '../brand';
 
 /** Tela inicial: a coordenação cai no Painel; quem só tem as próprias entregas, em Minhas entregas. */
 const homeFor = (permissions: string[]) => (permissions.includes('deliveries.view_all') ? '/painel' : '/');
@@ -26,8 +26,8 @@ export function LoginPage() {
 
   return (
     <main style={authBackground}>
+      <BrandHero />
       <Card style={{ width: '100%', maxWidth: 400, boxShadow: '0 12px 40px rgba(0,0,0,0.25)' }}>
-        <BrandLogo size={44} style={{ marginBottom: 20 }} />
         <Typography.Title level={3} style={{ marginBottom: 4 }}>
           Entrar no {BRAND.product}
         </Typography.Title>

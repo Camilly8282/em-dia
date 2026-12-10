@@ -64,8 +64,8 @@ export function AppLayout() {
           lineHeight: '60px',
         }}
       >
-        <Link to={coordination ? '/painel' : '/'} aria-label="Em Dia — CF Contabilidade, início" style={{ display: 'flex', flex: 1, minWidth: 0 }}>
-          {isMobile ? <BrandMark size={32} inverted /> : <BrandLogo size={34} inverted />}
+        <Link to={coordination ? '/painel' : '/'} aria-label="Em Dia — Denise Rocha, início" style={{ display: 'flex', flex: 1, minWidth: 0 }}>
+          {isMobile ? <BrandMark size={34} /> : <BrandLogo size={36} inverted />}
         </Link>
         <Button
           ghost
@@ -87,7 +87,7 @@ export function AppLayout() {
         >
           <Button type="text" style={{ height: 'auto', padding: '4px 8px', color: '#fff' }} aria-label="Menu do usuário">
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Avatar size="small" style={{ background: BRAND.royal }} icon={!user?.name ? <UserOutlined /> : undefined}>
+              <Avatar size="small" style={{ background: BRAND.accent }} icon={!user?.name ? <UserOutlined /> : undefined}>
                 {user?.name?.[0]?.toUpperCase()}
               </Avatar>
               {!isMobile && (

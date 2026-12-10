@@ -26,13 +26,13 @@ export function MySummary({
         <Card style={{ height: '100%' }} styles={{ body: { padding: '20px 24px' } }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 24px', marginBottom: 12 }}>
             <button type="button" className="link-reset" onClick={() => onSelect('pending')} aria-label="Ver pendentes">
-              <span style={{ fontSize: 40, fontWeight: 700, color: BRAND.navy, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ fontSize: 40, fontWeight: 700, color: BRAND.ink, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
                 {summary.pending}
               </span>{' '}
               <span style={{ fontSize: 18, fontWeight: 500 }}>{summary.pending === 1 ? 'pendente' : 'pendentes'}</span>
             </button>
             <button type="button" className="link-reset" onClick={() => onSelect('completed')} style={{ color: 'rgba(0,0,0,0.65)' }}>
-              <strong style={{ color: BRAND.navy }}>{summary.completed}</strong> de {summary.total} concluídas ({pct}%)
+              <strong style={{ color: BRAND.ink }}>{summary.completed}</strong> de {summary.total} concluídas ({pct}%)
             </button>
           </div>
           <StackedBar completed={summary.completed} inProgress={inProgress} total={summary.total} height={12} style={{ marginBottom: 10 }} />
@@ -123,7 +123,7 @@ export function DeliveryGroupCard({
       >
         {open ? <DownOutlined aria-hidden /> : <RightOutlined aria-hidden />}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <strong style={{ fontSize: 16, color: g.overdue ? STATE_COLOR.overdue : BRAND.navy }}>
+          <strong style={{ fontSize: 16, color: g.overdue ? STATE_COLOR.overdue : BRAND.ink }}>
             {g.overdue && <ExclamationCircleOutlined />} {h.title}
           </strong>
           <span style={{ color: 'rgba(0,0,0,0.55)', marginInlineStart: 8 }}>{h.sub}</span>

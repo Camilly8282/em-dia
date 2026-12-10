@@ -86,7 +86,7 @@ export function TutorialModal({ open, onClose, coordination }: { open: boolean; 
       <Typography.Text type="secondary">
         Passo {i + 1} de {steps.length}
       </Typography.Text>
-      <Typography.Title level={4} style={{ marginTop: 4, color: BRAND.navy }}>
+      <Typography.Title level={4} style={{ marginTop: 4, color: BRAND.ink }}>
         {step.title}
       </Typography.Title>
       <Typography.Paragraph style={{ fontSize: 15, minHeight: 72 }}>{step.text}</Typography.Paragraph>

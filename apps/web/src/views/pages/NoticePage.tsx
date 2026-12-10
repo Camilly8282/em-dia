@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { PanelApi } from '../../models/api';
 import type { DailyNotice } from '../../models/types';
+import { BRAND } from '../brand';
 import { QueryError } from '../components/common';
 import { ddmm, weekdayShort } from '../components/panel';
 
@@ -13,7 +14,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Monta o texto do aviso do dia (formatação do WhatsApp: *negrito*). */
 export function buildNotice(n: DailyNotice, opts: { listOverdue: boolean }) {
   const lines: string[] = [];
-  lines.push(`*Em Dia · CF Contabilidade*`);
+  lines.push(`*${BRAND.product} · ${BRAND.company}*`);
   lines.push(`Aviso de ${dayjs(n.today).format('dddd, DD/MM')}`);
   lines.push('');
   if (n.todayDeadlines.length) {
