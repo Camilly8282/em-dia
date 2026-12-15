@@ -14,8 +14,8 @@ function initialMode(): ThemeMode {
   } catch {
     /* armazenamento indisponível */
   }
-  // Padrão: claro (branco + rosé). O escuro só quando a pessoa escolhe na lua.
-  return 'light';
+  // Padrão: escuro (preto + rosé gold, a marca da Denise). O claro só quando a pessoa escolhe no sol.
+  return 'dark';
 }
 
 const Ctx = createContext<{ mode: ThemeMode; toggle: () => void }>({ mode: 'light', toggle: () => undefined });

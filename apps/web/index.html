@@ -12,7 +12,7 @@
       // Aplica o modo salvo antes de desenhar a tela (evita piscar branco no modo escuro).
       try {
         var t = localStorage.getItem('emdia.modo');
-        if (t !== 'dark') t = 'light';
+        if (t !== 'light') t = 'dark';
         document.documentElement.dataset.theme = t;
         document.documentElement.style.colorScheme = t;
       } catch (e) {}
