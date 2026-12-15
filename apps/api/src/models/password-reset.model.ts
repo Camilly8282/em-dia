@@ -17,6 +17,9 @@ const WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_APP_URL = 'https://em-dia-six.vercel.app';
 
 /** Impressão digital da senha atual: o link deixa de valer assim que a senha muda (uso único). */
+/** e-mail mascarado para os logs: ca***@gmail.com */
+const mask = (email: string) => email.replace(/^(.{2}).*(@.*)$/, '$1***$2');
+
 const fingerprint = (passwordHash: string) => createHash('sha256').update(passwordHash).digest('hex').slice(0, 24);
 
 /**
@@ -58,7 +61,15 @@ export class PasswordResetModel {
       throw new DomainError('rate_limited', 'Muitos pedidos. Aguarde alguns minutos e tente novamente.');
     }
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user?.active || !configured || !isDeliverableEmail(user.email)) return { configured };
+    // Para a pessoa a resposta é sempre igual; nos logs da Vercel fica o motivo (e-mail mascarado).
+    if (!configured) {
+      this.log.warn('Pedido de nova senha sem envio: e-mail (SMTP) não configurado.');
+      return { configured };
+    }
+    if (!user?.active || !isDeliverableEmail(user.email)) {
+      this.log.warn(`Pedido de nova senha para ${mask(email)}: e-mail sem acesso ativo no sistema, nada enviado.`);
+      return { configured };
+    }
 
     const token = await this.jwt.signAsync(
       { sub: user.id, purpose: PURPOSE, fp: fingerprint(user.passwordHash) },
@@ -68,9 +79,10 @@ export class PasswordResetModel {
     const link = `${appUrl}/redefinir-senha?token=${encodeURIComponent(token)}`;
     try {
       await this.mailer.send({ to: user.email, ...PasswordResetEmailView.render(user.name, link, RESET_MINUTES) });
+      this.log.warn(`Link de nova senha enviado para ${mask(user.email)}.`);
       await this.audit.log({ userId: user.id, action: 'PASSWORD_RESET_REQUEST', resourceType: 'AUTH', resourceId: user.id, ip });
     } catch (e) {
-      this.log.error(`Falha ao enviar o link de nova senha: ${(e as Error).message}`);
+      this.log.error(`Falha ao enviar o link de nova senha para ${mask(user.email)}: ${(e as Error).message}`);
     }
     return { configured };
   }
