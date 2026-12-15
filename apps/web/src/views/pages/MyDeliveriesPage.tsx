@@ -1,4 +1,5 @@
-import { FilterOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
+import { FilterOutlined, PlusOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { App, Badge, Button, Empty, Flex, Segmented, Select, Skeleton, Space, Tabs, theme } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
@@ -10,6 +11,8 @@ import { PageHeader, QueryError } from '../components/common';
 import { CompetenceSelector } from '../components/deliveries';
 import { DeliveryGroupCard, MySummary } from '../components/myDeliveries';
 import { UpdateDeliveryDialog } from '../components/UpdateDeliveryDialog';
+import { NewOwnActivityModal, type NewOwnActivity } from '../components/NewOwnActivityModal';
+import { DeliveriesApi } from '../../models/api';
 
 const TAB_LABEL: Record<DeliveryTab, string> = {
   pending: 'Pendentes',
@@ -27,6 +30,17 @@ export function MyDeliveriesPage() {
   const { token } = theme.useToken();
   const [selected, setSelected] = useState<Delivery | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const { can } = useAuthController();
+  const qc = useQueryClient();
+  const createOwn = useMutation({
+    mutationFn: (b: NewOwnActivity) => DeliveriesApi.createOwn(b),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-deliveries'] });
+      qc.invalidateQueries({ queryKey: ['panel'] });
+      qc.invalidateQueries({ queryKey: ['reports'] });
+    },
+  });
 
   const data = c.data;
   const isTeam = c.scope === 'team';
@@ -67,6 +81,11 @@ export function MyDeliveriesPage() {
               />
             )}
             <CompetenceSelector value={c.competence} onChange={c.setCompetence} onShift={c.shiftCompetence} />
+            {can('deliveries.update') && !isTeam && (
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>
+                Nova atividade
+              </Button>
+            )}
           </Space>
         }
       />
@@ -190,6 +209,23 @@ export function MyDeliveriesPage() {
         showAssignee={isTeam}
         onClose={() => setSelected(null)}
         onUpdated={() => setSelected(null)}
+      />
+      <NewOwnActivityModal
+        open={creating}
+        units={data?.units ?? []}
+        obligations={c.obligationOptions}
+        defaultCompetence={c.competence ?? null}
+        saving={createOwn.isPending}
+        onClose={() => setCreating(false)}
+        onSubmit={async (v) => {
+          try {
+            await createOwn.mutateAsync(v);
+            message.success('Atividade criada e atribuída a você');
+            setCreating(false);
+          } catch (e) {
+            message.error((e as Error).message);
+          }
+        }}
       />
     </>
   );

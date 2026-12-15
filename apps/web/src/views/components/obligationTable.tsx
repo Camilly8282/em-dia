@@ -190,11 +190,11 @@ export function ObligationTables({
         const doing = g.items.filter((d) => d.status === 'IN_PROGRESS').length;
         const ids = g.items.map((d) => d.id);
         return (
-          <section key={g.key} aria-label={`${g.name}, prazo ${ddmm(g.dueDate)}`} style={{ borderTop: '1px solid #eef0f5' }}>
+          <section key={g.key} aria-label={`${g.name}, prazo ${ddmm(g.dueDate)}`} style={{ borderTop: '1px solid var(--em-border)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 16px', padding: '14px 24px 10px' }}>
               <span style={{ flex: '1 1 260px' }}>
                 <strong style={{ fontSize: 17, color: BRAND.ink }}>{g.name}</strong>
-                <span style={{ color: 'rgba(0,0,0,0.55)', marginInlineStart: 8 }}>
+                <span style={{ color: 'var(--em-text-3)', marginInlineStart: 8 }}>
                   prazo {ddmm(g.dueDate)} ({weekdayShort(g.dueDate)}) · competência {competenceLabel(g.competence)}
                 </span>
               </span>

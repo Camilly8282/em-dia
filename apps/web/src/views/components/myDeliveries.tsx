@@ -31,7 +31,7 @@ export function MySummary({
               </span>{' '}
               <span style={{ fontSize: 18, fontWeight: 500 }}>{summary.pending === 1 ? 'pendente' : 'pendentes'}</span>
             </button>
-            <button type="button" className="link-reset" onClick={() => onSelect('completed')} style={{ color: 'rgba(0,0,0,0.65)' }}>
+            <button type="button" className="link-reset" onClick={() => onSelect('completed')} style={{ color: 'var(--em-text-2)' }}>
               <strong style={{ color: BRAND.ink }}>{summary.completed}</strong> de {summary.total} concluídas ({pct}%)
             </button>
           </div>
@@ -126,14 +126,14 @@ export function DeliveryGroupCard({
           <strong style={{ fontSize: 16, color: g.overdue ? STATE_COLOR.overdue : BRAND.ink }}>
             {g.overdue && <ExclamationCircleOutlined />} {h.title}
           </strong>
-          <span style={{ color: 'rgba(0,0,0,0.55)', marginInlineStart: 8 }}>{h.sub}</span>
+          <span style={{ color: 'var(--em-text-3)', marginInlineStart: 8 }}>{h.sub}</span>
         </span>
         <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
           {g.overdue ? (
             <OverduePill count={g.items.length} />
           ) : (
             <>
-              <strong>{done}</strong> <span style={{ color: 'rgba(0,0,0,0.55)' }}>de {g.items.length}</span>
+              <strong>{done}</strong> <span style={{ color: 'var(--em-text-3)' }}>de {g.items.length}</span>
             </>
           )}
         </span>
@@ -180,7 +180,7 @@ function DeliveryRow({
         alignItems: 'center',
         gap: '6px 16px',
         padding: '12px 20px',
-        borderTop: '1px solid #eef0f5',
+        borderTop: '1px solid var(--em-border)',
       }}
     >
       <button type="button" className="link-reset" onClick={onOpen} style={{ flex: '1 1 260px', minWidth: 0, textAlign: 'left' }}>

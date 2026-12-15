@@ -6,7 +6,7 @@ import { BRAND } from '../brand';
 
 /** Status: verde = concluída, amarelo = em andamento, vermelho = pendente (sempre com texto e ícone). */
 export const STATUS_COLOR = { COMPLETED: '#16a34a', IN_PROGRESS: '#ca8a04', NOT_STARTED: '#dc2626' } as const;
-export const STATUS_BG = { COMPLETED: '#dcfce7', IN_PROGRESS: '#fef9c3', NOT_STARTED: '#fee2e2' } as const;
+export const STATUS_BG = { COMPLETED: 'var(--em-success-bg)', IN_PROGRESS: 'var(--em-warning-bg)', NOT_STARTED: 'var(--em-danger-bg)' } as const;
 
 /** Cores dos estados (mesma lógica do modelo: concluídas / em andamento / não iniciadas / atraso). */
 export const STATE_COLOR = {
@@ -14,8 +14,8 @@ export const STATE_COLOR = {
   inProgress: '#eab308',
   notStarted: '#fca5a5',
   overdue: '#b91c1c',
-  overdueBg: '#fef2f2',
-  weekend: '#eef0f5',
+  overdueBg: 'var(--em-danger-bg)',
+  weekend: 'var(--em-border)',
 } as const;
 
 const WEEKDAY_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -72,7 +72,7 @@ export function Legend({ items }: { items: { color: string; label: string; value
               border: `2px solid ${i.color}`,
             }}
           />
-          <span style={{ color: 'rgba(0,0,0,0.65)' }}>{i.label}</span>
+          <span style={{ color: 'var(--em-text-2)' }}>{i.label}</span>
           {i.value !== undefined && <strong>{i.value}</strong>}
         </span>
       ))}
@@ -132,13 +132,13 @@ export function StatTile({
       style={{ height: '100%', background: danger ? STATE_COLOR.overdue : undefined, borderColor: danger ? STATE_COLOR.overdue : undefined }}
       styles={{ body: { padding: '18px 20px', display: 'flex', flexDirection: 'column', height: '100%' } }}
     >
-      <Typography.Text style={{ color: fg ?? 'rgba(0,0,0,0.65)', fontWeight: 500 }}>
+      <Typography.Text style={{ color: fg ?? 'var(--em-text-2)', fontWeight: 500 }}>
         {icon} {title}
       </Typography.Text>
       <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.25, color: fg ?? BRAND.ink, fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </div>
-      {hint && <div style={{ fontSize: 13, color: fg ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)', flex: 1 }}>{hint}</div>}
+      {hint && <div style={{ fontSize: 13, color: fg ? 'rgba(255,255,255,0.9)' : 'var(--em-text-3)', flex: 1 }}>{hint}</div>}
       {onClick && (
         <span className="sr-only">
           {actionLabel} <RightOutlined />
@@ -190,7 +190,7 @@ export function BreakdownRow({
         width: '100%',
         padding: '12px 4px',
         border: 0,
-        borderTop: '1px solid #eef0f5',
+        borderTop: '1px solid var(--em-border)',
         background: 'transparent',
         textAlign: 'left',
         cursor: onClick ? 'pointer' : 'default',
@@ -203,7 +203,7 @@ export function BreakdownRow({
       </span>
       <StackedBar completed={completed} inProgress={inProgress} total={total} />
       <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-        <strong>{completed}</strong> <span style={{ color: 'rgba(0,0,0,0.55)' }}>de {total}</span>
+        <strong>{completed}</strong> <span style={{ color: 'var(--em-text-3)' }}>de {total}</span>
       </span>
     </button>
   );

@@ -10,6 +10,8 @@ import { formatCnpj } from '../../models/cnpj';
 import { fmtDateKey, STATUS_LABEL } from '../../models/labels';
 import { BRAND } from '../brand';
 import { PageHeader, QueryError } from '../components/common';
+import { ChartCard, DonutChart, StackedBars } from '../components/charts';
+import { useChartColors } from '../theme-mode';
 
 const SITUATION: Record<ReportSituation, { label: string; color: string }> = {
   OVERDUE: { label: 'Atrasada', color: 'red' },
@@ -56,6 +58,7 @@ function downloadCsv(rows: ReportRow[], from: string, to: string) {
 /** Relatório de entregas: cada auxiliar vê as suas; a coordenação vê a equipe. */
 export function ReportsPage() {
   const { user } = useAuthController();
+  const cc = useChartColors();
   const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().startOf('month'), dayjs().startOf('month')]);
   const [situation, setSituation] = useState<ReportSituation | undefined>();
   const [obligation, setObligation] = useState<string | undefined>();
@@ -110,6 +113,23 @@ export function ReportsPage() {
     const late = n('COMPLETED_LATE');
     return { total: rows.length, onTime, late, pending: n('PENDING'), overdue: n('OVERDUE'), rate: onTime + late ? Math.round((onTime / (onTime + late)) * 100) : null };
   }, [rows]);
+
+  /** Barras: por colaboradora (coordenação) ou por obrigação (auxiliar), sobre as linhas filtradas. */
+  const groupRows = useMemo(() => {
+    const map = new Map<string, { name: string; id: string; onTime: number; late: number; pending: number; overdue: number; total: number }>();
+    for (const i of rows) {
+      const id = team ? (i.assignee?.id ?? 'none') : i.obligation.id;
+      const name = team ? (i.assignee?.name ?? 'Sem responsável') : i.obligation.name;
+      const g = map.get(id) ?? { name, id, onTime: 0, late: 0, pending: 0, overdue: 0, total: 0 };
+      g.total++;
+      if (i.situation === 'COMPLETED_ON_TIME') g.onTime++;
+      else if (i.situation === 'COMPLETED_LATE') g.late++;
+      else if (i.situation === 'OVERDUE') g.overdue++;
+      else g.pending++;
+      map.set(id, g);
+    }
+    return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 12);
+  }, [rows, team]);
 
   const columns: ColumnsType<ReportRow> = [
     {
@@ -195,10 +215,10 @@ export function ReportsPage() {
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         {[
           { title: 'Entregas', value: summary.total },
-          { title: 'Concluídas no prazo', value: summary.onTime, color: '#3f8600' },
-          { title: 'Concluídas com atraso', value: summary.late, color: '#d46b08' },
+          { title: 'Concluídas no prazo', value: summary.onTime, color: cc.completed },
+          { title: 'Concluídas com atraso', value: summary.late, color: cc.inProgress },
           { title: 'Pendentes no prazo', value: summary.pending },
-          { title: 'Atrasadas', value: summary.overdue, color: summary.overdue ? '#cf1322' : undefined },
+          { title: 'Atrasadas', value: summary.overdue, color: summary.overdue ? cc.overdue : undefined },
           { title: '% no prazo', value: summary.rate ?? '—', suffix: summary.rate === null ? undefined : '%' },
         ].map((s) => (
           <Col key={s.title} xs={12} md={8} xl={4}>
@@ -208,6 +228,43 @@ export function ReportsPage() {
           </Col>
         ))}
       </Row>
+
+      {rows.length > 0 && (
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={24} lg={9}>
+            <ChartCard title="Situação das entregas" subtitle="Clique numa parte para filtrar">
+              <DonutChart
+                data={[
+                  { key: 'COMPLETED_ON_TIME', label: 'No prazo', value: summary.onTime, color: cc.completed },
+                  { key: 'COMPLETED_LATE', label: 'Com atraso', value: summary.late, color: cc.inProgress },
+                  { key: 'PENDING', label: 'Pendentes', value: summary.pending, color: cc.pending },
+                  { key: 'OVERDUE', label: 'Atrasadas', value: summary.overdue, color: cc.overdue },
+                ]}
+                centerValue={summary.rate === null ? '—' : `${summary.rate}%`}
+                centerLabel="no prazo"
+                onSelect={(k) => setSituation(k as ReportSituation)}
+              />
+            </ChartCard>
+          </Col>
+          <Col xs={24} lg={15}>
+            <ChartCard
+              title={team ? 'Por colaboradora' : 'Por obrigação'}
+              subtitle={team ? 'Clique numa barra para ver só as dela' : 'Suas entregas no período'}
+            >
+              <StackedBars
+                data={groupRows}
+                series={[
+                  { key: 'onTime', label: 'No prazo', color: cc.completed },
+                  { key: 'late', label: 'Com atraso', color: cc.inProgress },
+                  { key: 'pending', label: 'Pendentes', color: cc.pending },
+                  { key: 'overdue', label: 'Atrasadas', color: cc.overdue },
+                ]}
+                onSelect={team ? (g) => setAssignee(g.id) : (g) => setObligation(g.id)}
+              />
+            </ChartCard>
+          </Col>
+        </Row>
+      )}
 
       {team && !!r?.byAssignee.length && !assignee && (
         <Card title="Por colaboradora" size="small" style={{ marginBottom: 16 }}>

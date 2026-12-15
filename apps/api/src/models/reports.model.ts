@@ -18,7 +18,7 @@ export interface ReportFilters {
 /**
  * Relatório de entregas por mês de vencimento.
  * Escopo: quem tem deliveries.view_all vê as entregas das filiais vinculadas;
- * os demais (auxiliares) veem só as entregas atribuídas a si — mesma regra de "Minhas entregas".
+ * os demais (auxiliares) veem as entregas atribuídas a si e as que criaram — mesma regra de "Minhas entregas".
  */
 @Injectable()
 export class ReportsModel {
@@ -35,7 +35,7 @@ export class ReportsModel {
     const team = actor.permissions.includes('deliveries.view_all');
     const where: Prisma.DeliveryWhereInput = {
       dueDate: monthSpan(f.from, f.to),
-      ...(team ? { unitId: { in: actor.unitIds } } : { assigneeId: actor.id }),
+      ...(team ? { unitId: { in: actor.unitIds } } : { OR: [{ assigneeId: actor.id }, { createdById: actor.id }] }),
     };
 
     const rows = await this.prisma.delivery.findMany({

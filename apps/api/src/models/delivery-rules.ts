@@ -24,13 +24,21 @@ export interface Actor {
   unitIds: string[];
 }
 
+/** A entrega é "minha": fui eu que criei ou foi atribuída a mim. */
+export function isOwnDelivery(actor: Actor, d: { assigneeId: string | null; createdById?: string | null }): boolean {
+  return d.assigneeId === actor.id || (!!d.createdById && d.createdById === actor.id);
+}
+
 /**
  * Pode atualizar a entrega quem tem `deliveries.update` e:
- * - é o responsável por ela; ou
+ * - é o responsável por ela ou quem a criou; ou
  * - tem `deliveries.view_all` e a entrega é de uma filial vinculada a ele.
  */
-export function canUpdateDelivery(actor: Actor, d: { assigneeId: string | null; unitId: string }): boolean {
+export function canUpdateDelivery(
+  actor: Actor,
+  d: { assigneeId: string | null; unitId: string; createdById?: string | null },
+): boolean {
   if (!actor.permissions.includes('deliveries.update')) return false;
-  if (d.assigneeId === actor.id) return true;
+  if (isOwnDelivery(actor, d)) return true;
   return actor.permissions.includes('deliveries.view_all') && actor.unitIds.includes(d.unitId);
 }

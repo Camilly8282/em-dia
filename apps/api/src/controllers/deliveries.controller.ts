@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { AuthUser } from '../models/auth.model';
 import { DeliveriesModel } from '../models/deliveries.model';
+import { PanelModel } from '../models/panel.model';
 import { DeliveryView } from '../views/delivery.view';
-import { CurrentUser } from './auth.guard';
+import { CurrentUser, RequirePermissions } from './auth.guard';
 import { ZodPipe } from './zod.pipe';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data no formato AAAA-MM-DD');
@@ -19,6 +20,21 @@ const MyQuery = z
     assigneeId: z.uuid().optional(),
   })
   .refine((q) => (q.month === undefined) === (q.year === undefined), 'Informe mês e ano juntos');
+
+/** Atividade criada pela própria colaboradora: fica atribuída a ela. */
+const OwnBody = z.object({
+  unitId: z.uuid('Escolha o estabelecimento'),
+  obligationTypeId: z.uuid('Escolha a obrigação'),
+  month: z.number().int().min(1).max(12),
+  year: z.number().int().min(2000).max(2100),
+  dueDate: isoDate.nullish(),
+  notes: z
+    .string()
+    .trim()
+    .max(1000)
+    .nullish()
+    .transform((v) => v || null),
+});
 
 const UpdateBody = z
   .object({
@@ -41,7 +57,21 @@ const UpdateBody = z
 @ApiTags('deliveries')
 @Controller()
 export class DeliveriesController {
-  constructor(private readonly deliveries: DeliveriesModel) {}
+  constructor(
+    private readonly deliveries: DeliveriesModel,
+    private readonly panel: PanelModel,
+  ) {}
+
+  /**
+   * A colaboradora lança uma atividade própria (fica como responsável).
+   * Mesmas validações da entrega criada pela coordenação: estabelecimento vinculado, obrigação ativa, sem duplicar.
+   */
+  @Post('my-deliveries')
+  @RequirePermissions('deliveries.update')
+  async createOwn(@Body(new ZodPipe(OwnBody)) body: z.infer<typeof OwnBody>, @CurrentUser() me: AuthUser) {
+    const d = await this.panel.create(me, { ...body, assigneeId: me.id });
+    return { id: d.id };
+  }
 
   @Get('dashboard/my-deliveries')
   async my(@Query(new ZodPipe(MyQuery)) q: z.infer<typeof MyQuery>, @CurrentUser() me: AuthUser) {

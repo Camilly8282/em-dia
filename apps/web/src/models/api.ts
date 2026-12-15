@@ -161,6 +161,9 @@ export const AuditApi = {
 
 export const DeliveriesApi = {
   my: (q: Q) => http<MyDeliveries>(`/dashboard/my-deliveries${qs(q)}`),
+  /** Atividade lançada pela própria colaboradora (fica como responsável). */
+  createOwn: (b: { unitId: string; obligationTypeId: string; month: number; year: number; dueDate: string | null; notes: string | null }) =>
+    http<{ id: string }>('/my-deliveries', json('POST', b)),
   update: (id: string, b: DeliveryUpdate) => http<Delivery>(`/deliveries/${id}`, json('PATCH', b)),
   history: (id: string) => http<DeliveryHistoryEntry[]>(`/deliveries/${id}/history`),
 };

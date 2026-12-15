@@ -63,7 +63,7 @@ export function RolesPage() {
                   style={{
                     cursor: 'pointer',
                     padding: '12px 16px',
-                    background: selected?.id === r.id ? 'rgba(22,119,255,0.08)' : undefined,
+                    background: selected?.id === r.id ? 'var(--em-selected)' : undefined,
                   }}
                   aria-current={selected?.id === r.id}
                 >

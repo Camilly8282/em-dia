@@ -53,6 +53,7 @@ import type {
   PanelOptions,
 } from '../../models/types';
 import { BRAND } from '../brand';
+import { PanelDashboard } from '../components/PanelDashboard';
 import { QueryError } from '../components/common';
 import { StatusBadge } from '../components/deliveries';
 import {
@@ -200,70 +201,7 @@ export function PanelPage() {
         </Card>
       ) : (
         <>
-          {/* Concluídas */}
-          <Card style={{ marginBottom: 16 }} styles={{ body: { padding: '20px 24px' } }}>
-            <Typography.Text style={{ fontWeight: 500, color: 'rgba(0,0,0,0.65)' }}>Concluídas</Typography.Text>
-            <Flex align="baseline" gap={16} wrap>
-              <span style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1, color: BRAND.ink, fontVariantNumeric: 'tabular-nums' }}>
-                {pct}
-                <span style={{ fontSize: 32 }}>%</span>
-              </span>
-              <span style={{ fontSize: 16 }}>
-                <strong>{t.completed}</strong> de {plural(t.total, 'entrega', 'entregas')}
-              </span>
-            </Flex>
-            <StackedBar completed={t.completed} inProgress={t.inProgress} total={t.total} height={10} style={{ margin: '14px 0 10px' }} />
-            <Flex justify="space-between" wrap gap={8}>
-              <Legend
-                items={[
-                  { color: STATE_COLOR.completed, label: 'Concluídas', value: t.completed },
-                  { color: STATE_COLOR.inProgress, label: 'Em andamento', value: t.inProgress },
-                  { color: STATE_COLOR.notStarted, label: 'Pendentes', value: t.notStarted },
-                ]}
-              />
-              <Button type="link" size="small" style={{ padding: 0 }} onClick={() => focus({ status: 'COMPLETED' })}>
-                Ver as concluídas na tabela <RightOutlined />
-              </Button>
-            </Flex>
-          </Card>
-
-          {/* Indicadores */}
-          <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-            <Col xs={24} sm={12} xl={6}>
-              <StatTile
-                title="Entregas do mês"
-                value={t.total}
-                hint={`${plural(s.obligationsCount, 'obrigação', 'obrigações')} em ${plural(s.unitsCount, 'CNPJ', 'CNPJs')}`}
-                onClick={() => focus({})}
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatTile
-                title="Em andamento"
-                value={t.inProgress}
-                hint={s.inProgressOverdue ? `${s.inProgressOverdue} já ${s.inProgressOverdue === 1 ? 'atrasada' : 'atrasadas'}` : 'nenhuma atrasada'}
-                onClick={() => focus({ status: 'IN_PROGRESS' })}
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatTile
-                title="Vencem nos próximos 7 dias"
-                value={t.dueSoon}
-                hint={s.dueSoonByObligation.map((o) => `${o.name} ${o.count}`).join(' · ') || 'nada vence nesta semana'}
-                onClick={() => focus({ status: 'DUE_SOON' })}
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatTile
-                danger={t.overdue > 0}
-                icon={t.overdue > 0 ? <WarningOutlined /> : undefined}
-                title="Atrasadas"
-                value={t.overdue}
-                hint={s.overdueByAssignee.map((o) => `${o.name} ${o.count}`).join(' · ') || 'nenhuma entrega atrasada 🎉'}
-                onClick={() => focus({ status: 'OVERDUE' })}
-              />
-            </Col>
-          </Row>
+          <PanelDashboard s={s} onFocus={focus} />
 
           {/* Atenção + vence em breve */}
           <Card style={{ marginBottom: 16 }} styles={{ body: { padding: 0 } }}>
@@ -288,7 +226,7 @@ export function PanelPage() {
                         width: '100%',
                         padding: '12px 0',
                         border: 0,
-                        borderBottom: '1px solid #eef0f5',
+                        borderBottom: '1px solid var(--em-border)',
                         background: 'transparent',
                         textAlign: 'left',
                         cursor: 'pointer',
@@ -297,7 +235,7 @@ export function PanelPage() {
                     >
                       <span>
                         <span style={{ display: 'block', fontWeight: 600 }}>{d.unit.name}</span>
-                        <span style={{ display: 'block', color: 'rgba(0,0,0,0.6)', fontSize: 13 }}>
+                        <span style={{ display: 'block', color: 'var(--em-text-2)', fontSize: 13 }}>
                           {d.obligationType.name} · prazo {ddmm(d.dueDate)}
                         </span>
                         <span style={{ display: 'block', fontSize: 13 }}>
@@ -316,8 +254,8 @@ export function PanelPage() {
                 </>
               )}
             </div>
-            <div style={{ padding: '14px 24px 18px', borderTop: '1px solid #eef0f5', background: '#fafbfd', borderRadius: '0 0 12px 12px' }}>
-              <Typography.Text strong style={{ color: 'rgba(0,0,0,0.65)' }}>
+            <div style={{ padding: '14px 24px 18px', borderTop: '1px solid var(--em-border)', background: 'var(--em-subtle)', borderRadius: '0 0 12px 12px' }}>
+              <Typography.Text strong style={{ color: 'var(--em-text-2)' }}>
                 Vence em breve
               </Typography.Text>
               <Typography.Paragraph style={{ margin: '4px 0 0' }}>
@@ -356,25 +294,6 @@ export function PanelPage() {
             </div>
           </Card>
 
-          {/* Por colaboradora / por empresa */}
-          <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-            <Col xs={24} lg={12}>
-              <Card style={{ height: '100%' }} styles={{ body: { padding: '18px 24px' } }}>
-                <SectionTitle>Por colaboradora</SectionTitle>
-                {s.byAssignee.map((r) => (
-                  <BreakdownRow key={r.id ?? 'none'} {...r} onClick={() => focus({ assigneeId: r.id ?? 'none' })} />
-                ))}
-              </Card>
-            </Col>
-            <Col xs={24} lg={12}>
-              <Card style={{ height: '100%' }} styles={{ body: { padding: '18px 24px' } }}>
-                <SectionTitle>Por empresa</SectionTitle>
-                {s.byClient.map((r) => (
-                  <BreakdownRow key={r.id ?? 'none'} {...r} onClick={r.id ? () => focus({ clientId: r.id! }) : undefined} />
-                ))}
-              </Card>
-            </Col>
-          </Row>
         </>
       )}
 
@@ -439,7 +358,7 @@ export function PanelPage() {
           ) : (
             <div style={{ opacity: c.list.isPlaceholderData ? 0.6 : 1, transition: 'opacity .2s' }}>
               {(can('deliveries.update') || can('deliveries.assign')) && list.pendingIds.length > 0 && (
-                <label style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 24px', background: '#f6f7fb', borderBlock: '1px solid #eef0f5', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 24px', background: 'var(--em-subtle)', borderBlock: '1px solid var(--em-border)', cursor: 'pointer' }}>
                   <Checkbox
                     checked={list.pendingIds.every((id) => selected.has(id))}
                     indeterminate={selected.size > 0 && !list.pendingIds.every((id) => selected.has(id))}
@@ -504,13 +423,13 @@ export function PanelPage() {
             padding: '10px 12px 10px 20px',
             borderRadius: 14,
             background: BRAND.ink,
-            color: '#fff',
+            color: BRAND.onInk,
             boxShadow: '0 10px 30px rgba(15,23,42,.35)',
             maxWidth: 'calc(100vw - 24px)',
           }}
         >
           <strong style={{ marginInlineEnd: 4 }}>{plural(selected.size, 'selecionada', 'selecionadas')}</strong>
-          <Button type="text" style={{ color: '#fff' }} onClick={() => setSelected(new Set())}>
+          <Button type="text" style={{ color: BRAND.onInk }} onClick={() => setSelected(new Set())}>
             Limpar seleção
           </Button>
           {can('deliveries.assign') && (
@@ -617,7 +536,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
           {days.map((d) => (
             <div key={d.date} style={{ textAlign: 'center' }}>
               {d.isToday && (
-                <span style={{ background: BRAND.ink, color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 4, padding: '1px 5px' }}>hoje</span>
+                <span style={{ background: BRAND.ink, color: BRAND.onInk, fontSize: 11, fontWeight: 700, borderRadius: 4, padding: '1px 5px' }}>hoje</span>
               )}
             </div>
           ))}
@@ -629,8 +548,8 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
             height: 46,
             borderRadius: 6,
             overflow: 'hidden',
-            background: '#f8f9fc',
-            border: '1px solid #eef0f5',
+            background: 'var(--em-subtle)',
+            border: '1px solid var(--em-border)',
           }}
         >
           {days.map((d) => {
@@ -666,7 +585,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
                         height: 10,
                         borderRadius: 10,
                         border: `2px solid ${x.overdue ? STATE_COLOR.overdue : x.pending ? BRAND.ink : BRAND.ink}`,
-                        background: x.overdue ? STATE_COLOR.overdue : x.pending ? '#fff' : BRAND.ink,
+                        background: x.overdue ? STATE_COLOR.overdue : x.pending ? 'var(--em-card)' : BRAND.ink,
                       }}
                     />
                   ))}
@@ -675,7 +594,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
             );
           })}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, fontSize: 11, color: 'rgba(0,0,0,0.55)', marginTop: 2 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, fontSize: 11, color: 'var(--em-text-3)', marginTop: 2 }}>
           {days.map((d) => (
             <span key={d.date} style={{ textAlign: 'center', fontWeight: d.deadlines.length ? 600 : 400 }}>
               {labelDays.has(d.date) ? d.date.slice(8) : ''}
@@ -688,7 +607,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
               { color: BRAND.ink, label: 'Prazo a vencer', outline: true },
               { color: STATE_COLOR.overdue, label: 'Prazo com atraso' },
               { color: BRAND.ink, label: 'Prazo cumprido' },
-              { color: '#d5d9e4', label: 'Sem expediente' },
+              { color: 'var(--em-border-strong)', label: 'Sem expediente' },
             ]}
           />
         </div>
@@ -700,7 +619,7 @@ function MonthStrip({ days }: { days: CalendarDay[] }) {
 function DeadlineLine({ row: d, compact, onClick }: { row: DeadlineRow; compact: boolean; onClick: () => void }) {
   const pending = d.total - d.completed;
   const status = (
-    <span style={{ fontSize: 13, color: 'rgba(0,0,0,0.6)' }}>
+    <span style={{ fontSize: 13, color: 'var(--em-text-2)' }}>
       {pending ? plural(pending, 'pendente', 'pendentes') : <span style={{ color: BRAND.ink, fontWeight: 600 }}>✓ tudo entregue</span>}
       <span style={{ display: 'block' }}>
         {d.overdue ? <OverduePill count={d.overdue} /> : pending ? dueIn(d.daysToDue) : null}
@@ -721,7 +640,7 @@ function DeadlineLine({ row: d, compact, onClick }: { row: DeadlineRow; compact:
         width: '100%',
         padding: '14px 4px',
         border: 0,
-        borderTop: '1px solid #eef0f5',
+        borderTop: '1px solid var(--em-border)',
         background: 'transparent',
         textAlign: 'left',
         cursor: 'pointer',
@@ -730,16 +649,16 @@ function DeadlineLine({ row: d, compact, onClick }: { row: DeadlineRow; compact:
     >
       <span>
         <strong style={{ display: 'block', fontSize: 15 }}>{ddmm(d.dueDate)}</strong>
-        <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.5)' }}>{weekdayShort(d.dueDate)}</span>
+        <span style={{ fontSize: 12, color: 'var(--em-text-3)' }}>{weekdayShort(d.dueDate)}</span>
       </span>
       <span>
         <span style={{ display: 'block', fontWeight: 600 }}>{d.name}</span>
-        <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.5)' }}>competência {d.competences.join(', ')}</span>
+        <span style={{ fontSize: 12, color: 'var(--em-text-3)' }}>competência {d.competences.join(', ')}</span>
         {compact && <StackedBar completed={d.completed} inProgress={d.inProgress} total={d.total} style={{ marginTop: 6 }} />}
       </span>
       {!compact && <StackedBar completed={d.completed} inProgress={d.inProgress} total={d.total} />}
       <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: compact ? 'right' : undefined }}>
-        <strong style={{ fontSize: 16 }}>{d.completed}</strong> <span style={{ color: 'rgba(0,0,0,0.55)' }}>de {d.total}</span>
+        <strong style={{ fontSize: 16 }}>{d.completed}</strong> <span style={{ color: 'var(--em-text-3)' }}>de {d.total}</span>
         {compact && <span style={{ display: 'block' }}>{status}</span>}
       </span>
       {!compact && status}
@@ -766,7 +685,7 @@ function DeliveryLine({
   const state = d.overdue ? (
     <Space size={6} wrap>
       <OverduePill count={1} label="Atrasado" />
-      <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.6)' }}>
+      <span style={{ fontSize: 12, color: 'var(--em-text-2)' }}>
         {STATUS_LABEL[d.status].toLowerCase()}
         {d.forecastDate && ` · previsão ${ddmm(d.forecastDate)}`}
       </span>
@@ -774,7 +693,7 @@ function DeliveryLine({
   ) : (
     <Space size={6} wrap>
       <StatusBadge status={d.status} />
-      {d.forecastDate && d.status !== 'COMPLETED' && <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.6)' }}>previsão {ddmm(d.forecastDate)}</span>}
+      {d.forecastDate && d.status !== 'COMPLETED' && <span style={{ fontSize: 12, color: 'var(--em-text-2)' }}>previsão {ddmm(d.forecastDate)}</span>}
     </Space>
   );
   return (
@@ -786,8 +705,8 @@ function DeliveryLine({
         alignItems: 'center',
         gap: 12,
         padding: '12px 24px',
-        borderTop: '1px solid #eef0f5',
-        background: checked ? '#f0f3ff' : undefined,
+        borderTop: '1px solid var(--em-border)',
+        background: checked ? 'var(--em-selected)' : undefined,
       }}
     >
       <span>
@@ -798,17 +717,17 @@ function DeliveryLine({
       <button type="button" onClick={onOpen} style={{ all: 'unset', cursor: 'pointer', display: compact ? 'block' : 'contents' }}>
         <span style={{ display: 'block' }}>
           <span style={{ display: 'block', fontWeight: 600 }}>{d.unit.name}</span>
-          <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.55)' }}>
+          <span style={{ fontSize: 12, color: 'var(--em-text-3)' }}>
             {d.client?.name ?? 'Sem cliente'} · {cnpj}
           </span>
         </span>
         <span style={{ display: 'block' }}>
           <span style={{ display: 'block' }}>{d.obligationType.name}</span>
-          <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.55)' }}>competência {competenceLabel(d.competence)}</span>
+          <span style={{ fontSize: 12, color: 'var(--em-text-3)' }}>competência {competenceLabel(d.competence)}</span>
         </span>
         <span style={{ display: 'block', whiteSpace: 'nowrap' }}>
           {compact && 'Prazo '}
-          <strong>{ddmm(d.dueDate)}</strong> <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.55)' }}>{weekdayShort(d.dueDate)}</span>
+          <strong>{ddmm(d.dueDate)}</strong> <span style={{ fontSize: 12, color: 'var(--em-text-3)' }}>{weekdayShort(d.dueDate)}</span>
           {compact && ` · ${d.assignee?.name ?? 'sem responsável'}`}
         </span>
         {!compact && <span style={{ display: 'block' }}>{d.assignee?.name ?? <Typography.Text type="secondary">sem responsável</Typography.Text>}</span>}

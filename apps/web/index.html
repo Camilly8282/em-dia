@@ -7,21 +7,112 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#141012" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Aplica o modo salvo antes de desenhar a tela (evita piscar branco no modo escuro).
+      try {
+        var t = localStorage.getItem('emdia.tema');
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    </script>
     <style>
-      /* O tema do Ant Design é claro: fixa o fundo para não herdar o modo escuro do sistema. */
-      body { margin: 0; background: #faf6f5; color: rgba(0, 0, 0, 0.88); }
+      /* Cores da interface nos dois modos (usadas como var(--em-*) nos componentes). */
+      :root {
+        --em-page: #faf6f5;
+        --em-card: #ffffff;
+        --em-ink: #141012;
+        --em-on-ink: #ffffff;
+        --em-accent: #9c5a52;
+        --em-text: rgba(0, 0, 0, 0.88);
+        --em-text-2: rgba(0, 0, 0, 0.65);
+        --em-text-3: rgba(0, 0, 0, 0.55);
+        --em-text-4: rgba(0, 0, 0, 0.3);
+        --em-border: #f0ebea;
+        --em-border-strong: #e2dad8;
+        --em-subtle: #fbf8f7;
+        --em-hover: #f8f0ee;
+        --em-selected: rgba(156, 90, 82, 0.09);
+        --em-weekend: #f3eeed;
+        --em-danger-bg: #fef2f2;
+        --em-warning-bg: #fef9c3;
+        --em-success-bg: #dcfce7;
+        --em-shadow: 0 1px 2px rgba(20, 16, 18, 0.05), 0 6px 18px rgba(20, 16, 18, 0.05);
+      }
+      [data-theme='dark'] {
+        --em-page: #0f0c0d;
+        --em-card: #1a1517;
+        --em-ink: #f3e6e2;
+        --em-on-ink: #141012;
+        --em-accent: #d9a69c;
+        --em-text: rgba(255, 255, 255, 0.88);
+        --em-text-2: rgba(255, 255, 255, 0.68);
+        --em-text-3: rgba(255, 255, 255, 0.55);
+        --em-text-4: rgba(255, 255, 255, 0.3);
+        --em-border: #2a2225;
+        --em-border-strong: #3a3033;
+        --em-subtle: #161213;
+        --em-hover: #241d1f;
+        --em-selected: rgba(217, 166, 156, 0.14);
+        --em-weekend: #221b1d;
+        --em-danger-bg: rgba(229, 72, 77, 0.16);
+        --em-warning-bg: rgba(242, 194, 48, 0.14);
+        --em-success-bg: rgba(21, 161, 71, 0.16);
+        --em-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      body { margin: 0; background: var(--em-page); color: var(--em-text); transition: background-color .2s; }
       /* Texto só para leitores de tela */
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-      /* Cartões com sombra suave, como no modelo */
-      .ant-card:not(.ant-card-hoverable) { box-shadow: 0 1px 2px rgba(20, 16, 18, 0.05), 0 4px 14px rgba(20, 16, 18, 0.04); }
+      /* Cartões com sombra suave */
+      .ant-card:not(.ant-card-hoverable) { box-shadow: var(--em-shadow); }
       .panel-row { transition: background-color .15s; }
-      .panel-row:hover { background-color: #f8f0ee !important; }
-      .panel-row:focus-visible, .link-reset:focus-visible { outline: 2px solid #9c5a52; outline-offset: -2px; }
-      .row-overdue > td { background: #fef2f2 !important; }
+      .panel-row:hover { background-color: var(--em-hover) !important; }
+      .panel-row:focus-visible, .link-reset:focus-visible { outline: 2px solid var(--em-accent); outline-offset: -2px; }
+      .row-overdue > td { background: var(--em-danger-bg) !important; }
       .link-reset { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+      .em-legend-item:hover span:nth-child(2) { text-decoration: underline; }
       .ant-menu-horizontal > .ant-menu-item { padding-inline: 18px !important; }
-      /* Impressão / PDF dos relatórios: só o conteúdo, sem menus */
+
+      /* Destaque do mês no Painel: sempre na cor da marca (preto + rosé) */
+      .em-hero {
+        position: relative; overflow: hidden; margin-bottom: 16px; padding: 24px 28px; border-radius: 16px; color: #fff;
+        background:
+          radial-gradient(ellipse 60% 120% at 100% 0%, rgba(217, 166, 156, 0.28), transparent 60%),
+          radial-gradient(ellipse 40% 80% at 0% 100%, rgba(156, 90, 82, 0.35), transparent 70%),
+          #141012;
+        box-shadow: 0 12px 32px rgba(20, 16, 18, 0.22);
+      }
+      .em-hero-eyebrow { color: #d9a69c; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600; }
+      .em-hero-title { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 4px 0 6px; color: #fff; }
+      .em-hero-sub { color: rgba(255, 255, 255, 0.75); font-size: 14px; }
+      .em-hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .em-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px;
+        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(217, 166, 156, 0.35); color: #f3e6e2; }
+      .em-chip-warn { border-color: rgba(242, 194, 48, 0.6); color: #f9dd8a; }
+      .em-hero svg circle:first-of-type { stroke: rgba(255, 255, 255, 0.12); }
+      .em-hero svg text { fill: #fff; }
+
+      /* Cartões de indicador */
+      .em-kpi {
+        all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 14px; align-items: flex-start; width: 100%; height: 100%;
+        padding: 18px 20px; border-radius: 14px; background: var(--em-card); box-shadow: var(--em-shadow);
+        border: 1px solid var(--em-border); border-top: 3px solid var(--kpi); transition: transform .15s, box-shadow .15s;
+      }
+      .em-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20, 16, 18, 0.12); }
+      .em-kpi:focus-visible { outline: 2px solid var(--em-accent); outline-offset: 2px; }
+      .em-kpi-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 20px;
+        color: var(--kpi); background: color-mix(in srgb, var(--kpi) 16%, transparent); }
+      .em-kpi-body { display: flex; flex-direction: column; min-width: 0; }
+      .em-kpi-title { color: var(--em-text-2); font-weight: 500; font-size: 14px; }
+      .em-kpi-value { color: var(--em-ink); font-size: 32px; font-weight: 800; line-height: 1.2; }
+      .em-kpi-hint { color: var(--em-text-3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .em-kpi-alert { background: color-mix(in srgb, var(--kpi) 10%, var(--em-card)); border-color: color-mix(in srgb, var(--kpi) 40%, transparent); }
+      .em-kpi-alert .em-kpi-value { color: var(--kpi); }
+      .em-chart-card .recharts-wrapper:focus, .em-chart-card .recharts-surface:focus { outline: none; }
+      @media (prefers-reduced-motion: reduce) { .em-kpi, body { transition: none; } }
+
+      /* Impressão / PDF dos relatórios: só o conteúdo, sem menus, sempre claro */
       .print-only { display: none; }
       @media print {
         .ant-layout-header, .ant-layout-sider, .no-print, .ant-pagination { display: none !important; }

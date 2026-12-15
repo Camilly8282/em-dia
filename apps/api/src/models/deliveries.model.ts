@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DeliveryStatus, Prisma } from '@prisma/client';
-import { canUpdateDelivery, defaultCompetence, type Actor } from './delivery-rules';
+import { canUpdateDelivery, defaultCompetence, isOwnDelivery, type Actor } from './delivery-rules';
 import { summarize, toDateKey, todayInManaus } from './delivery-status.model';
 import { DomainError } from './domain-error';
 import { PrismaService } from './prisma.service';
@@ -61,10 +61,11 @@ export class DeliveriesModel {
       competenceYear: competence.year,
       unitId: f.unitId ?? { in: actor.unitIds },
     };
+    // "Minhas": as que foram atribuídas a mim e as que eu mesma criei.
     const where: Prisma.DeliveryWhereInput = {
       ...base,
       obligationTypeId: f.obligationTypeId,
-      assigneeId: f.scope === 'mine' ? actor.id : f.assigneeId,
+      ...(f.scope === 'mine' ? { OR: [{ assigneeId: actor.id }, { createdById: actor.id }] } : { assigneeId: f.assigneeId }),
     };
     const items = await this.prisma.delivery.findMany({
       where,
@@ -107,7 +108,7 @@ export class DeliveriesModel {
     const d = await this.prisma.delivery.findUnique({ where: { id }, include });
     const visible =
       d &&
-      (d.assigneeId === actor.id ||
+      (isOwnDelivery(actor, d) ||
         (actor.permissions.includes('deliveries.view_all') && actor.unitIds.includes(d.unitId)));
     // Mesmo erro para "não existe" e "não é sua", para não revelar entregas de outras filiais.
     if (!d || !visible) throw new DomainError('not_found', 'Entrega não encontrada');

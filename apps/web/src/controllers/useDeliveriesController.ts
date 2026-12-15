@@ -111,7 +111,9 @@ export function useMyDeliveriesController() {
   /** Espelho visual da regra da API (quem decide de verdade é o backend). */
   const canEdit = (d: Delivery) =>
     can('deliveries.update') &&
-    (d.assignee?.id === user?.id || (can('deliveries.view_all') && !!user?.unitIds.includes(d.unit.id)));
+    (d.assignee?.id === user?.id ||
+      (!!d.createdById && d.createdById === user?.id) ||
+      (can('deliveries.view_all') && !!user?.unitIds.includes(d.unit.id)));
 
   const shownCompetence = data?.competence ?? competence;
   const shiftCompetence = (delta: number) => {

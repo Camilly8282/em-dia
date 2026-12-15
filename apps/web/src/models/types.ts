@@ -178,6 +178,8 @@ export interface Delivery {
   unit: { id: string; code: string; name: string };
   obligationType: { id: string; name: string };
   assignee: { id: string; name: string } | null;
+  /** Quem criou a entrega (a colaboradora também pode lançar atividades próprias). */
+  createdById?: string | null;
   competence: Competence;
   /** AAAA-MM-DD */
   dueDate: string;

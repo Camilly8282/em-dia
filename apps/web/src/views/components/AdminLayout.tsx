@@ -19,6 +19,8 @@ import { useAuthController } from '../../controllers/useAuthController';
 import { roleLabel } from '../../models/labels';
 import { BrandLogo } from '../brand';
 
+import { ThemeToggle } from '../theme-mode';
+
 const { Header, Sider, Content } = Layout;
 
 const ITEMS: { key: string; label: string; icon: React.ReactNode; perms: string[] }[] = [
@@ -115,6 +117,7 @@ export function AdminLayout() {
             </Link>
           )}
           <div style={{ flex: 1 }} />
+          <ThemeToggle style={{ color: token.colorText }} />
           <Dropdown
             trigger={['click']}
             menu={{

@@ -13,6 +13,7 @@ export const DeliveryView = {
       unit: d.unit,
       obligationType: d.obligationType,
       assignee: d.assignee,
+      createdById: d.createdById,
       competence: { month: d.competenceMonth, year: d.competenceYear },
       dueDate: toDateKey(d.dueDate),
       forecastDate: d.forecastDate ? toDateKey(d.forecastDate) : null,

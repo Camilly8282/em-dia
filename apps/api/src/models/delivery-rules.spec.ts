@@ -31,6 +31,9 @@ describe('canUpdateDelivery', () => {
     expect(canUpdateDelivery({ id: 'c', permissions: perms, unitIds: ['F1'] }, delivery)).toBe(true);
     expect(canUpdateDelivery({ id: 'c', permissions: perms, unitIds: ['F2'] }, delivery)).toBe(false);
   });
+  it('quem criou pode, mesmo atribuída a outra pessoa', () => {
+    expect(canUpdateDelivery({ id: 'aux2', permissions: ['deliveries.update'], unitIds: [] }, { ...delivery, createdById: 'aux2' })).toBe(true);
+  });
   it('sem deliveries.update ninguém pode, nem o responsável', () => {
     expect(canUpdateDelivery({ id: 'aux', permissions: [], unitIds: ['F1'] }, delivery)).toBe(false);
   });

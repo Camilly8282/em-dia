@@ -1,6 +1,6 @@
 import '@ant-design/v5-patch-for-react-19';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { App as AntApp, ConfigProvider } from 'antd';
+import { App as AntApp } from 'antd';
 // Versão ESM do locale: a de `antd/locale` é CommonJS e chega sem tradução via Vite.
 import ptBR from 'antd/es/locale/pt_BR';
 import dayjs from 'dayjs';
@@ -8,7 +8,7 @@ import 'dayjs/locale/pt-br';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { appTheme } from './views/brand';
+import { ThemeModeProvider } from './views/theme-mode';
 import { ApiError, PASSWORD_CHANGE_EVENT, UNAUTHORIZED_EVENT } from './models/http';
 import { AdminLayout } from './views/components/AdminLayout';
 import { AppLayout } from './views/components/AppLayout';
@@ -64,7 +64,7 @@ function SessionWatcher() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConfigProvider locale={ptBR} theme={appTheme}>
+    <ThemeModeProvider locale={ptBR}>
       <AntApp>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
@@ -187,6 +187,6 @@ createRoot(document.getElementById('root')!).render(
           </BrowserRouter>
         </QueryClientProvider>
       </AntApp>
-    </ConfigProvider>
+    </ThemeModeProvider>
   </StrictMode>,
 );

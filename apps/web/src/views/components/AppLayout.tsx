@@ -18,6 +18,7 @@ import { useAuthController } from '../../controllers/useAuthController';
 import { roleLabel } from '../../models/labels';
 import { BRAND, BrandLogo, BrandMark } from '../brand';
 import { TutorialModal, useTutorial } from './Tutorial';
+import { ThemeToggle } from '../theme-mode';
 
 const { Header, Content } = Layout;
 
@@ -69,11 +70,12 @@ export function AppLayout() {
         <Link to={coordination ? '/painel' : '/'} aria-label="Em Dia — Denise Rocha, início" style={{ display: 'flex', flex: 1, minWidth: 0 }}>
           {isMobile ? <BrandMark size={34} /> : <BrandLogo size={36} inverted />}
         </Link>
+        <ThemeToggle />
         <Button
           ghost
           icon={<QuestionCircleOutlined />}
           onClick={tutorial.show}
-          style={{ borderColor: 'rgba(255,255,255,0.45)' }}
+          style={{ borderColor: 'rgba(255,255,255,0.45)', color: '#ffffff' }}
         >
           {!isMobile && 'Ver tutorial'}
         </Button>
@@ -107,7 +109,7 @@ export function AppLayout() {
 
       <nav
         aria-label="Seções"
-        style={{ background: '#fff', borderBottom: '1px solid #e8ebf2', position: 'sticky', top: 0, zIndex: 15, padding: isMobile ? 0 : '0 20px' }}
+        style={{ background: 'var(--em-card)', borderBottom: '1px solid var(--em-border)', position: 'sticky', top: 0, zIndex: 15, padding: isMobile ? 0 : '0 20px' }}
       >
         <Menu mode="horizontal" selectedKeys={[selected]} items={items} style={{ borderBottom: 0, maxWidth: 1240, margin: '0 auto', fontWeight: 500 }} />
       </nav>
