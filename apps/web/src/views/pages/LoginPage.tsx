@@ -3,6 +3,7 @@ import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { authBackground, BRAND, BrandHero } from '../brand';
+import { ThemeToggle } from '../theme-mode';
 
 /** Tela inicial: a coordenação cai no Painel; quem só tem as próprias entregas, em Minhas entregas. */
 const homeFor = (permissions: string[]) => (permissions.includes('deliveries.view_all') ? '/painel' : '/');
@@ -26,6 +27,7 @@ export function LoginPage() {
 
   return (
     <main style={authBackground}>
+      <ThemeToggle style={{ position: 'fixed', top: 16, right: 16 }} />
       <BrandHero />
       <Card style={{ width: '100%', maxWidth: 400, boxShadow: '0 12px 40px rgba(0,0,0,0.25)' }}>
         <Typography.Title level={3} style={{ marginBottom: 4 }}>

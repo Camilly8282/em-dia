@@ -4,16 +4,18 @@ import type { Locale } from 'antd/es/locale';
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { buildTheme, type ThemeMode } from './brand';
 
-const STORAGE_KEY = 'emdia.tema';
+// Chave nova: a antiga ('emdia.tema') guardava o modo do Windows sem a pessoa ter escolhido.
+const STORAGE_KEY = 'emdia.modo';
 
 function initialMode(): ThemeMode {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
   } catch {
-    /* armazenamento indisponível: segue o sistema */
+    /* armazenamento indisponível */
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Padrão: claro (branco + rosé). O escuro só quando a pessoa escolhe na lua.
+  return 'light';
 }
 
 const Ctx = createContext<{ mode: ThemeMode; toggle: () => void }>({ mode: 'light', toggle: () => undefined });
@@ -25,14 +27,24 @@ export function ThemeModeProvider({ locale, children }: { locale: Locale; childr
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
     document.documentElement.style.colorScheme = mode;
-    try {
-      localStorage.setItem(STORAGE_KEY, mode);
-    } catch {
-      /* ignora */
-    }
   }, [mode]);
 
-  const value = useMemo(() => ({ mode, toggle: () => setMode((m) => (m === 'dark' ? 'light' : 'dark')) }), [mode]);
+  const value = useMemo(
+    () => ({
+      mode,
+      toggle: () =>
+        setMode((m) => {
+          const next = m === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem(STORAGE_KEY, next); // guarda só a escolha feita pela pessoa
+          } catch {
+            /* ignora */
+          }
+          return next;
+        }),
+    }),
+    [mode],
+  );
   const theme = useMemo(() => buildTheme(mode), [mode]);
 
   return (

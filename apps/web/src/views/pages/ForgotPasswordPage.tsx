@@ -4,6 +4,7 @@ import { Alert, Button, Card, Form, Input, Result, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import { AuthApi } from '../../models/api';
 import { authBackground, BrandHero } from '../brand';
+import { ThemeToggle } from '../theme-mode';
 
 /** "Esqueci minha senha": pede o link por e-mail. A resposta é sempre a mesma (não revela se o e-mail existe). */
 export function ForgotPasswordPage() {
@@ -11,6 +12,7 @@ export function ForgotPasswordPage() {
 
   return (
     <main style={authBackground}>
+      <ThemeToggle style={{ position: 'fixed', top: 16, right: 16 }} />
       <BrandHero width={220} />
       <Card style={{ width: '100%', maxWidth: 420, boxShadow: '0 12px 40px rgba(0,0,0,0.25)' }}>
         {send.isSuccess ? (
