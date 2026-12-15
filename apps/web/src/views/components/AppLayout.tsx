@@ -65,6 +65,7 @@ export function AppLayout() {
           gap: 12,
           height: 60,
           lineHeight: '60px',
+          borderBottom: '1px solid var(--em-header-border)',
         }}
       >
         <Link to={coordination ? '/painel' : '/'} aria-label="Em Dia — Denise Rocha, início" style={{ display: 'flex', flex: 1, minWidth: 0 }}>
@@ -75,7 +76,7 @@ export function AppLayout() {
           ghost
           icon={<QuestionCircleOutlined />}
           onClick={tutorial.show}
-          style={{ borderColor: 'rgba(255,255,255,0.45)', color: '#ffffff' }}
+          style={{ borderColor: 'var(--em-header-btn-border)', color: 'var(--em-header-text)' }}
         >
           {!isMobile && 'Ver tutorial'}
         </Button>
@@ -89,7 +90,7 @@ export function AppLayout() {
             ],
           }}
         >
-          <Button type="text" style={{ height: 'auto', padding: '4px 8px', color: '#fff' }} aria-label="Menu do usuário">
+          <Button type="text" style={{ height: 'auto', padding: '4px 8px', color: 'var(--em-header-text)' }} aria-label="Menu do usuário">
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Avatar size="small" style={{ background: BRAND.accent }} icon={!user?.name ? <UserOutlined /> : undefined}>
                 {user?.name?.[0]?.toUpperCase()}
@@ -97,7 +98,7 @@ export function AppLayout() {
               {!isMobile && (
                 <span style={{ textAlign: 'left', lineHeight: 1.2 }}>
                   <span style={{ display: 'block' }}>{user?.name}</span>
-                  <Typography.Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
+                  <Typography.Text style={{ fontSize: 12, color: 'var(--em-header-text-2)' }}>
                     {user && roleLabel(user.role.name)}
                   </Typography.Text>
                 </span>

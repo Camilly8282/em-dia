@@ -15,3 +15,5 @@ deploy-banco.cjs
 .vercel
 .env*
 configurar-email.bat
+nova-senha.bat
+empresas-denise.json

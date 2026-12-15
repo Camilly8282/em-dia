@@ -12,9 +12,9 @@ export const PasswordResetEmailView = {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6f5;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
-        <tr><td style="background:#141012;padding:20px 24px;">
-          <div style="font-family:Georgia,'Times New Roman',serif;letter-spacing:2px;font-size:20px;color:#d9a69c;">DENISE ROCHA</div>
-          <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:2px;">Em Dia · Controle de obrigações fiscais e contábeis</div>
+        <tr><td style="background:#fdf0ed;border-bottom:3px solid #9c5a52;padding:20px 24px;">
+          <div style="font-family:Georgia,'Times New Roman',serif;letter-spacing:2px;font-size:20px;color:#9c5a52;">DENISE ROCHA</div>
+          <div style="color:#7a5a5f;font-size:13px;margin-top:2px;">Em Dia · Controle de obrigações fiscais e contábeis</div>
         </td></tr>
         <tr><td style="padding:24px;color:#333;font-size:15px;line-height:1.5;">
           <p style="margin:0 0 12px;">Olá, ${esc(first)}!</p>

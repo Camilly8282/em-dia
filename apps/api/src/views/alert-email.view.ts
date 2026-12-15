@@ -63,9 +63,9 @@ export const AlertEmailView = {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6f5;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#fff;border-radius:12px;overflow:hidden;">
-        <tr><td style="background:${INK};padding:20px 24px;">
-          <div style="font-family:Georgia,'Times New Roman',serif;letter-spacing:2px;font-size:20px;color:${ACCENT_LIGHT};">DENISE ROCHA</div>
-          <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:2px;">Em Dia · Controle de obrigações fiscais e contábeis</div>
+        <tr><td style="background:#fdf0ed;border-bottom:3px solid #9c5a52;padding:20px 24px;">
+          <div style="font-family:Georgia,'Times New Roman',serif;letter-spacing:2px;font-size:20px;color:#9c5a52;">DENISE ROCHA</div>
+          <div style="color:#7a5a5f;font-size:13px;margin-top:2px;">Em Dia · Controle de obrigações fiscais e contábeis</div>
         </td></tr>
         <tr><td style="padding:24px;">
           <p style="margin:0 0 8px;font-size:16px;color:${INK};">Olá, ${esc(first)}!</p>

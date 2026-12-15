@@ -59,7 +59,7 @@ export function ThemeToggle({ style }: { style?: CSSProperties }) {
         aria-pressed={dark}
         onClick={toggle}
         icon={dark ? <SunOutlined /> : <MoonOutlined />}
-        style={{ color: '#f3e6e2', ...style }}
+        style={{ color: 'var(--em-header-text)', ...style }}
       />
     </Tooltip>
   );

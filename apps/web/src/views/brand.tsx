@@ -66,7 +66,7 @@ export function buildTheme(mode: ThemeMode): ThemeConfig {
       colorTextHeading: dark ? '#f3e6e2' : HEX.ink,
     },
     components: {
-      Layout: { headerBg: HEX.ink, siderBg: dark ? HEX.darkCard : '#ffffff', bodyBg: dark ? HEX.darkPage : HEX.page },
+      Layout: { headerBg: 'var(--em-header-bg)', siderBg: dark ? HEX.darkCard : '#ffffff', bodyBg: dark ? HEX.darkPage : HEX.page },
       Menu: {
         darkItemBg: HEX.ink,
         darkPopupBg: HEX.ink,
@@ -84,7 +84,7 @@ export function buildTheme(mode: ThemeMode): ThemeConfig {
 /** Compatibilidade: tema claro (o tema ativo vem de buildTheme no ThemeModeProvider). */
 export const appTheme: ThemeConfig = buildTheme('light');
 
-/** Monograma "DR" do logo, num selo preto (funciona em fundo claro e escuro). */
+/** Monograma "DR" do logo, num selo rosé claro (preto no modo escuro). */
 export function BrandMark({ size = 36 }: { size?: number; inverted?: boolean }) {
   return (
     <span
@@ -96,8 +96,8 @@ export function BrandMark({ size = 36 }: { size?: number; inverted?: boolean }) 
         display: 'inline-grid',
         placeItems: 'center',
         flex: 'none',
-        background: HEX.ink,
-        boxShadow: `inset 0 0 0 1px rgba(217,166,156,0.28)`,
+        background: 'var(--em-mark-bg)',
+        boxShadow: 'inset 0 0 0 1px var(--em-mark-ring)',
         overflow: 'hidden',
       }}
     >
@@ -130,13 +130,13 @@ export function BrandLogo({
             fontSize: size * 0.5,
             letterSpacing: 1.2,
             textTransform: 'uppercase',
-            color: inverted ? HEX.accentLight : BRAND.ink,
+            color: inverted ? 'var(--em-header-brand)' : BRAND.ink,
           }}
         >
           {BRAND.company}
         </span>
         {subtitle && (
-          <span style={{ display: 'block', fontSize: size * 0.33, color: inverted ? 'rgba(255,255,255,0.72)' : 'var(--em-text-3)' }}>
+          <span style={{ display: 'block', fontSize: size * 0.33, color: inverted ? 'var(--em-header-text-2)' : 'var(--em-text-3)' }}>
             {subtitle}
           </span>
         )}
@@ -145,7 +145,7 @@ export function BrandLogo({
   );
 }
 
-/** Logo completo (DR + "Denise Rocha"), para as telas de acesso sobre o fundo preto. */
+/** Logo completo (DR + "Denise Rocha"), para as telas de acesso. */
 export function BrandHero({ width = 260, style }: { width?: number; style?: CSSProperties }) {
   return (
     <img
@@ -157,7 +157,7 @@ export function BrandHero({ width = 260, style }: { width?: number; style?: CSSP
   );
 }
 
-/** Fundo das telas de acesso (login e troca de senha): preto com um brilho rosé suave. */
+/** Fundo das telas de acesso: branco com brilho rosé no modo claro, preto com brilho rosé no escuro (--em-auth-bg). */
 export const authBackground: CSSProperties = {
   minHeight: '100vh',
   display: 'flex',
@@ -165,5 +165,5 @@ export const authBackground: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   padding: 16,
-  background: `radial-gradient(ellipse 70% 55% at 50% 0%, rgba(183,110,121,0.22), transparent 70%), ${HEX.ink}`,
+  background: 'var(--em-auth-bg)',
 };

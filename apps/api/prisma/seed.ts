@@ -122,8 +122,11 @@ async function main() {
     }
   }
 
+  // SEED_EXEMPLOS=0 (produção): só permissões, perfis e obrigações; nada de empresas, usuários ou entregas fictícias.
+  const exemplos = process.env.SEED_EXEMPLOS !== '0';
+
   // 3. Filiais e tipos de obrigação fictícios.
-  for (const c of CLIENTS) {
+  for (const c of exemplos ? CLIENTS : []) {
     const client = await prisma.client.upsert({ where: { name: c.name }, update: {}, create: { name: c.name } });
     for (const co of c.companies) {
       // Procura pela raiz ou pelo nome (a migração criou empresas só com o nome).
@@ -159,6 +162,11 @@ async function main() {
   }
   for (const o of OBLIGATIONS) {
     await prisma.obligationType.upsert({ where: { name: o.name }, update: {}, create: o });
+  }
+
+  if (!exemplos) {
+    console.log(`Seed concluída sem dados de exemplo: ${PERMISSIONS.length} permissões, ${DEFAULT_ROLES.length} perfis, ${OBLIGATIONS.length} obrigações.`);
+    return;
   }
 
   // 4. Usuários de teste (criados só se ainda não existirem).
