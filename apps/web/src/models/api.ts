@@ -31,6 +31,50 @@ import type {
   UserInput,
 } from './types';
 
+export type ReportSituation = 'COMPLETED_ON_TIME' | 'COMPLETED_LATE' | 'OVERDUE' | 'PENDING';
+
+export interface ReportRow {
+  id: string;
+  client: string | null;
+  company: string | null;
+  unit: { id: string; code: string; name: string; cnpj: string | null };
+  obligation: { id: string; name: string };
+  competence: string;
+  dueDate: string;
+  forecastDate: string | null;
+  completedOn: string | null;
+  status: DeliveryStatus;
+  situation: ReportSituation;
+  daysLate: number;
+  assignee: { id: string; name: string } | null;
+  notes: string | null;
+}
+
+interface ReportCounts {
+  total: number;
+  completed: number;
+  completedOnTime: number;
+  completedLate: number;
+  pending: number;
+  overdue: number;
+  onTimeRate: number | null;
+}
+
+export interface DeliveryReport {
+  today: string;
+  from: string;
+  to: string;
+  scope: 'team' | 'mine';
+  truncated: boolean;
+  summary: ReportCounts;
+  byAssignee: (ReportCounts & { name: string })[];
+  items: ReportRow[];
+}
+
+export const ReportsApi = {
+  deliveries: (from: string, to: string) => http<DeliveryReport>(`/reports/deliveries${qs({ from, to })}`),
+};
+
 /** Resultado do alerta diário por e-mail (prévia ou envio). */
 export interface AlertRun {
   today: string;

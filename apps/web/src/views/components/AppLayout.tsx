@@ -2,6 +2,7 @@ import {
   AppstoreOutlined,
   ApartmentOutlined,
   CheckSquareOutlined,
+  BarChartOutlined,
   FileDoneOutlined,
   KeyOutlined,
   LogoutOutlined,
@@ -39,6 +40,7 @@ export function AppLayout() {
     { key: '/', label: 'Minhas entregas', icon: <CheckSquareOutlined />, show: true },
     { key: '/obrigacoes', label: 'Obrigações e prazos', icon: <FileDoneOutlined />, show: coordination || can('obligations.manage') },
     { key: '/empresas', label: 'Empresas', icon: <ApartmentOutlined />, show: can('units.view') },
+    { key: '/relatorios', label: 'Relatórios', icon: <BarChartOutlined />, show: can('reports.view') || can('deliveries.update') },
     { key: '/aviso', label: 'Aviso no WhatsApp', icon: <MessageOutlined />, show: coordination },
     { key: '/admin', label: 'Administração', icon: <SettingOutlined />, show: hasAdminArea },
   ];

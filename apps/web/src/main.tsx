@@ -24,6 +24,7 @@ import { LoginPage } from './views/pages/LoginPage';
 import { MyDeliveriesPage } from './views/pages/MyDeliveriesPage';
 import { NoticePage } from './views/pages/NoticePage';
 import { PanelPage } from './views/pages/PanelPage';
+import { ReportsPage } from './views/pages/ReportsPage';
 
 dayjs.locale('pt-br');
 
@@ -116,6 +117,14 @@ createRoot(document.getElementById('root')!).render(
                   element={
                     <RequirePermission any={['deliveries.view_all']}>
                       <NoticePage />
+                    </RequirePermission>
+                  }
+                />
+                <Route
+                  path="relatorios"
+                  element={
+                    <RequirePermission any={['reports.view', 'deliveries.update']}>
+                      <ReportsPage />
                     </RequirePermission>
                   }
                 />

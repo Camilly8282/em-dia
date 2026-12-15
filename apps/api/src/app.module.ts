@@ -12,6 +12,7 @@ import { AuthController } from './controllers/auth.controller';
 import { AuthGuard } from './controllers/auth.guard';
 import { DeliveriesController } from './controllers/deliveries.controller';
 import { PanelController } from './controllers/panel.controller';
+import { ReportsController } from './controllers/reports.controller';
 import { HealthController } from './controllers/health.controller';
 import { ObligationTypesController } from './controllers/obligation-types.controller';
 import { AdminSummaryModel } from './models/admin-summary.model';
@@ -23,6 +24,7 @@ import { ClientsModel } from './models/clients.model';
 import { DatabaseModule } from './models/database.module';
 import { DeliveriesModel } from './models/deliveries.model';
 import { PanelModel } from './models/panel.model';
+import { ReportsModel } from './models/reports.model';
 import { HealthModel } from './models/health.model';
 import { ObligationTypesModel } from './models/obligation-types.model';
 import { RolesModel } from './models/roles.model';
@@ -54,6 +56,7 @@ import { UsersModel } from './models/users.model';
     PanelController,
     DeliveriesController,
     AlertsController,
+    ReportsController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -70,6 +73,7 @@ import { UsersModel } from './models/users.model';
     PanelModel,
     MailerService,
     AlertsModel,
+    ReportsModel,
   ],
 })
 export class AppModule {}

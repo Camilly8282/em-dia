@@ -21,6 +21,16 @@
       .row-overdue > td { background: #fef2f2 !important; }
       .link-reset { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
       .ant-menu-horizontal > .ant-menu-item { padding-inline: 18px !important; }
+      /* Impressão / PDF dos relatórios: só o conteúdo, sem menus */
+      .print-only { display: none; }
+      @media print {
+        .ant-layout-header, .ant-layout-sider, .no-print, .ant-pagination { display: none !important; }
+        .print-only { display: block !important; }
+        body, .ant-layout { background: #fff !important; }
+        .ant-layout-content { padding: 0 !important; }
+        .ant-card { box-shadow: none !important; break-inside: avoid; }
+        .ant-table-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
     </style>
   </head>
   <body>
