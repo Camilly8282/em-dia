@@ -21,6 +21,8 @@ import { ClientsPage } from './views/pages/admin/ClientsPage';
 import { UsersPage } from './views/pages/admin/UsersPage';
 import { ChangePasswordPage } from './views/pages/ChangePasswordPage';
 import { LoginPage } from './views/pages/LoginPage';
+import { ForgotPasswordPage } from './views/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './views/pages/ResetPasswordPage';
 import { MyDeliveriesPage } from './views/pages/MyDeliveriesPage';
 import { NoticePage } from './views/pages/NoticePage';
 import { PanelPage } from './views/pages/PanelPage';
@@ -71,6 +73,8 @@ createRoot(document.getElementById('root')!).render(
             <SessionWatcher />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+              <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
               <Route
                 path="/alterar-senha"
                 element={

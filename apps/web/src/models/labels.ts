@@ -23,6 +23,7 @@ export const MODULE_LABEL: Record<string, string> = {
 export const ACTION_LABEL: Record<string, string> = {
   CREATE: 'Criação',
   ALERT_EMAIL: 'Alerta por e-mail',
+  PASSWORD_RESET_REQUEST: 'Pedido de nova senha',
   UPDATE: 'Edição',
   ACTIVATE: 'Ativação',
   DEACTIVATE: 'Desativação',

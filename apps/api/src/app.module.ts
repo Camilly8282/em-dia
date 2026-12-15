@@ -12,6 +12,7 @@ import { AuthController } from './controllers/auth.controller';
 import { AuthGuard } from './controllers/auth.guard';
 import { DeliveriesController } from './controllers/deliveries.controller';
 import { PanelController } from './controllers/panel.controller';
+import { PasswordResetController } from './controllers/password-reset.controller';
 import { ReportsController } from './controllers/reports.controller';
 import { HealthController } from './controllers/health.controller';
 import { ObligationTypesController } from './controllers/obligation-types.controller';
@@ -24,6 +25,7 @@ import { ClientsModel } from './models/clients.model';
 import { DatabaseModule } from './models/database.module';
 import { DeliveriesModel } from './models/deliveries.model';
 import { PanelModel } from './models/panel.model';
+import { PasswordResetModel } from './models/password-reset.model';
 import { ReportsModel } from './models/reports.model';
 import { HealthModel } from './models/health.model';
 import { ObligationTypesModel } from './models/obligation-types.model';
@@ -57,6 +59,7 @@ import { UsersModel } from './models/users.model';
     DeliveriesController,
     AlertsController,
     ReportsController,
+    PasswordResetController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
@@ -74,6 +77,7 @@ import { UsersModel } from './models/users.model';
     MailerService,
     AlertsModel,
     ReportsModel,
+    PasswordResetModel,
   ],
 })
 export class AppModule {}

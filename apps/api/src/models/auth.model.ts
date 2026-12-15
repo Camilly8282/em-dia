@@ -139,7 +139,9 @@ export class AuthModel {
   /** Lê o token e recarrega o usuário do banco (desativação e troca de senha valem na hora). */
   async fromToken(token: string): Promise<AuthUser | null> {
     try {
-      const payload = await this.jwt.verifyAsync<{ sub: string; iat: number }>(token);
+      const payload = await this.jwt.verifyAsync<{ sub: string; iat: number; purpose?: string }>(token);
+      // Tokens com finalidade própria (ex.: link de nova senha) nunca valem como sessão.
+      if (payload.purpose) return null;
       return await this.loadUser(payload.sub, payload.iat);
     } catch {
       return null;

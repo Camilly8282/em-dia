@@ -14,7 +14,8 @@ export type AuditAction =
   | 'PASSWORD_CHANGE'
   | 'PERMISSION_CHANGE'
   | 'UNITS_CHANGE'
-  | 'ALERT_EMAIL';
+  | 'ALERT_EMAIL'
+  | 'PASSWORD_RESET_REQUEST';
 
 export type AuditResource = 'USER' | 'CLIENT' | 'COMPANY' | 'UNIT' | 'ROLE' | 'OBLIGATION_TYPE' | 'DELIVERY' | 'AUTH' | 'ALERT';
 

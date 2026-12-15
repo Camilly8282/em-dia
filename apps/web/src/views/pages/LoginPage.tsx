@@ -1,6 +1,6 @@
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthController } from '../../controllers/useAuthController';
 import { authBackground, BRAND, BrandHero } from '../brand';
 
@@ -49,6 +49,9 @@ export function LoginPage() {
           <Form.Item name="password" label="Senha" rules={[{ required: true, message: 'Informe a senha' }]}>
             <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
           </Form.Item>
+          <div style={{ textAlign: 'right', margin: '-12px 0 16px' }}>
+            <Link to="/esqueci-senha">Esqueci minha senha</Link>
+          </div>
           <Button type="primary" htmlType="submit" block loading={login.isPending}>
             Entrar
           </Button>

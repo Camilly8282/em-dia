@@ -106,6 +106,9 @@ export const AuthApi = {
   logout: () => http<void>('/auth/logout', json('POST')),
   changePassword: (currentPassword: string, newPassword: string) =>
     http<Me>('/auth/change-password', json('POST', { currentPassword, newPassword })),
+  forgotPassword: (email: string) => http<{ configured: boolean }>('/auth/forgot-password', json('POST', { email })),
+  resetPassword: (token: string, newPassword: string) =>
+    http<{ ok: boolean }>('/auth/reset-password', json('POST', { token, newPassword })),
 };
 
 export const UsersApi = {
