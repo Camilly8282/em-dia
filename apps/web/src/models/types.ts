@@ -328,6 +328,8 @@ export interface PanelOptions {
     active: boolean;
     responsibleId: string | null;
     clientName: string | null;
+    companyId: string | null;
+    companyName: string | null;
   }[];
   obligationTypes: { id: string; name: string; dueDay: number | null; dueMonthOffset: number; recurrence: Recurrence }[];
   assignees: { id: string; name: string; unitIds: string[] }[];
@@ -341,6 +343,18 @@ export interface NewDeliveryInput {
   dueDate?: string | null;
   assigneeId?: string | null;
   notes?: string | null;
+}
+
+export interface NewDeliveryBatchInput extends Omit<NewDeliveryInput, 'unitId'> {
+  unitIds: string[];
+}
+
+export interface BatchResult {
+  created: number;
+  /** "código · nome" dos estabelecimentos que já tinham esta entrega na competência. */
+  skipped: string[];
+  /** Lojas a que a responsável ganhou acesso. */
+  granted: number;
 }
 
 export interface GenerateResult {

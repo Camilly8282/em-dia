@@ -29,6 +29,8 @@ import type {
   UnitOption,
   User,
   UserInput,
+  NewDeliveryBatchInput,
+  BatchResult,
 } from './types';
 
 export type ReportSituation = 'COMPLETED_ON_TIME' | 'COMPLETED_LATE' | 'OVERDUE' | 'PENDING';
@@ -179,6 +181,7 @@ export const PanelApi = {
   list: (q: Q) => http<PanelList>(`/deliveries${qs(q)}`),
   options: () => http<PanelOptions>('/deliveries/options'),
   create: (b: NewDeliveryInput) => http<PanelDelivery>('/deliveries', json('POST', b)),
+  createBatch: (b: NewDeliveryBatchInput) => http<BatchResult>('/deliveries/batch', json('POST', b)),
   generate: (b: { month: number; year: number; dryRun: boolean }) =>
     http<GenerateResult>('/deliveries/generate', json('POST', b)),
   bulk: (b: { ids: string[]; assigneeId?: string | null; status?: DeliveryStatus }) =>

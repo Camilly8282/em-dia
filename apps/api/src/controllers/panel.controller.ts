@@ -47,6 +47,12 @@ const CreateBody = z.object({
     .transform((v) => v || null),
 });
 
+const BatchBody = CreateBody.omit({ unitId: true }).extend({
+  unitIds: z.array(z.uuid()).min(1, 'Escolha ao menos um estabelecimento').max(500),
+  // undefined = responsável padrão de cada estabelecimento; null = sem responsável.
+  assigneeId: z.uuid().nullable().optional(),
+});
+
 const GenerateBody = z.object({
   month: z.number().int().min(1).max(12),
   year: z.number().int().min(2000).max(2100),
@@ -103,6 +109,12 @@ export class PanelController {
   @RequirePermissions('deliveries.view_all', 'deliveries.create')
   async create(@Body(new ZodPipe(CreateBody)) body: z.infer<typeof CreateBody>, @CurrentUser() me: AuthUser) {
     return PanelDeliveryView.render(await this.panel.create(me, body));
+  }
+
+  @Post('deliveries/batch')
+  @RequirePermissions('deliveries.view_all', 'deliveries.create')
+  createBatch(@Body(new ZodPipe(BatchBody)) body: z.infer<typeof BatchBody>, @CurrentUser() me: AuthUser) {
+    return this.panel.createBatch(me, body);
   }
 
   @Post('deliveries/generate')

@@ -35,6 +35,11 @@ export interface ListFilters {
   pageSize: number;
 }
 
+export interface NewDeliveryBatch extends Omit<NewDelivery, 'unitId'> {
+  /** Vários estabelecimentos de uma vez (ex.: todas as lojas de uma empresa). */
+  unitIds: string[];
+}
+
 export interface NewDelivery {
   unitId: string;
   obligationTypeId: string;
@@ -226,7 +231,7 @@ export class PanelModel {
           cnpj: true,
           active: true,
           responsibleId: true,
-          company: { select: { client: { select: { id: true, name: true } } } },
+          company: { select: { id: true, legalName: true, tradeName: true, client: { select: { id: true, name: true } } } },
         },
         orderBy: { code: 'asc' },
       }),
@@ -245,7 +250,12 @@ export class PanelModel {
     for (const u of units) if (u.company?.client) clients.set(u.company.client.id, u.company.client);
     return {
       clients: [...clients.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
-      units: units.map(({ company, ...u }) => ({ ...u, clientName: company?.client.name ?? null })),
+      units: units.map(({ company, ...u }) => ({
+        ...u,
+        clientName: company?.client.name ?? null,
+        companyId: company?.id ?? null,
+        companyName: company ? (company.tradeName ?? company.legalName) : null,
+      })),
       obligationTypes,
       assignees: assignees.map((a) => ({ id: a.id, name: a.name, unitIds: a.units.map((x) => x.unitId) })),
     };
@@ -266,6 +276,81 @@ export class PanelModel {
       );
     }
     return user;
+  }
+
+  /**
+   * POST /deliveries/batch — a mesma entrega para vários estabelecimentos (ex.: todas as lojas da Alemã para a Jade).
+   * Não duplica: o que já existe na competência fica de fora e volta na resposta.
+   * Se a responsável ainda não tiver acesso a alguma loja e quem lança pode editar usuários, o acesso é liberado.
+   */
+  async createBatch(actor: Actor, input: NewDeliveryBatch) {
+    const unitIds = [...new Set(input.unitIds)];
+    if (!unitIds.length) throw new DomainError('invalid', 'Escolha ao menos um estabelecimento.');
+    if (unitIds.length > MAX_BULK) throw new DomainError('invalid', `Escolha no máximo ${MAX_BULK} estabelecimentos por vez.`);
+    if (unitIds.some((id) => !actor.unitIds.includes(id))) {
+      throw new DomainError('forbidden', 'Você não tem acesso a um ou mais estabelecimentos.');
+    }
+    const [units, type] = await Promise.all([
+      this.prisma.unit.findMany({ where: { id: { in: unitIds } }, select: { id: true, code: true, name: true, active: true, responsibleId: true } }),
+      this.prisma.obligationType.findUnique({ where: { id: input.obligationTypeId } }),
+    ]);
+    if (units.length !== unitIds.length || units.some((u) => !u.active)) {
+      throw new DomainError('invalid', 'Há estabelecimento inválido ou inativo na seleção.');
+    }
+    if (!type?.active) throw new DomainError('invalid', 'Tipo de obrigação inválido ou inativo');
+    const dueDate = input.dueDate || dueDateFor(type, { month: input.month, year: input.year });
+    if (!dueDate) throw new DomainError('invalid', 'Este tipo não tem regra de prazo: informe o vencimento.');
+
+    const existing = await this.prisma.delivery.findMany({
+      where: { unitId: { in: unitIds }, obligationTypeId: type.id, competenceMonth: input.month, competenceYear: input.year },
+      select: { unitId: true },
+    });
+    const taken = new Set(existing.map((e) => e.unitId));
+    const toCreate = units.filter((u) => !taken.has(u.id));
+    const skipped = units.filter((u) => taken.has(u.id)).map((u) => `${u.code} · ${u.name}`);
+
+    // Responsável escolhida: precisa ter acesso às lojas (liberado aqui se quem lança pode editar usuários).
+    let granted = 0;
+    if (input.assigneeId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: input.assigneeId },
+        select: { active: true, name: true, units: { select: { unitId: true } } },
+      });
+      if (!user?.active) throw new DomainError('invalid', 'Responsável inválido ou inativo');
+      const access = new Set(user.units.map((u) => u.unitId));
+      const missing = toCreate.filter((u) => !access.has(u.id)).map((u) => u.id);
+      if (missing.length) {
+        if (!actor.permissions.includes('users.update')) await this.checkAssignee(input.assigneeId, missing);
+        granted = missing.length;
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (input.assigneeId && granted) {
+        const user = await tx.user.findUniqueOrThrow({ where: { id: input.assigneeId }, select: { units: { select: { unitId: true } } } });
+        const access = new Set(user.units.map((u) => u.unitId));
+        await tx.userUnit.createMany({
+          data: toCreate.filter((u) => !access.has(u.id)).map((u) => ({ userId: input.assigneeId!, unitId: u.id })),
+          skipDuplicates: true,
+        });
+      }
+      for (const u of toCreate) {
+        await tx.delivery.create({
+          data: {
+            unitId: u.id,
+            obligationTypeId: type.id,
+            competenceMonth: input.month,
+            competenceYear: input.year,
+            dueDate: new Date(`${dueDate}T00:00:00Z`),
+            assigneeId: input.assigneeId === undefined ? u.responsibleId : input.assigneeId,
+            notes: input.notes ?? null,
+            createdById: actor.id,
+            history: { create: { fieldName: 'created', oldValue: null, newValue: 'NOT_STARTED', changedById: actor.id } },
+          },
+        });
+      }
+    });
+    return { created: toCreate.length, skipped, granted };
   }
 
   /** POST /deliveries — entrega avulsa (ou lançamento de um tipo sem regra de prazo). */

@@ -34,6 +34,7 @@ import {
   Skeleton,
   Space,
   Tooltip,
+  TreeSelect,
   Typography,
 } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -48,7 +49,7 @@ import type {
   DeadlineRow,
   GenerateResult,
   ListStatus,
-  NewDeliveryInput,
+  NewDeliveryBatchInput,
   PanelDelivery,
   PanelOptions,
 } from '../../models/types';
@@ -466,12 +467,19 @@ export function PanelPage() {
             open={creating}
             options={opts}
             defaultCompetence={previousMonth(s.period)}
-            saving={c.create.isPending}
+            saving={c.createBatch.isPending}
             onClose={() => setCreating(false)}
             onSubmit={async (v) => {
               try {
-                await c.create.mutateAsync(v);
-                message.success('Entrega criada');
+                const r = await c.createBatch.mutateAsync(v);
+                if (r.created) message.success(r.created === 1 ? 'Entrega criada' : `${r.created} entregas criadas`);
+                if (r.granted) message.info(`Acesso liberado a ${r.granted} ${r.granted === 1 ? 'loja' : 'lojas'} para a responsável.`);
+                if (r.skipped.length) {
+                  message.warning(
+                    `${r.skipped.length} ${r.skipped.length === 1 ? 'loja já tinha' : 'lojas já tinham'} esta entrega e ficaram de fora: ${r.skipped.slice(0, 3).join(', ')}${r.skipped.length > 3 ? '…' : ''}`,
+                    6,
+                  );
+                }
                 setCreating(false);
               } catch (e) {
                 message.error((e as Error).message);
@@ -745,12 +753,42 @@ function ruleDueDate(t: PanelOptions['obligationTypes'][number] | undefined, c: 
 }
 
 interface NewDeliveryForm {
-  unitId: string;
+  unitIds: string[];
   obligationTypeId: string;
   competence: Dayjs;
   dueDate: Dayjs | null;
   assigneeId?: string | null;
   notes?: string;
+}
+
+type UnitTreeNode = { title: string; value: string; key: string; children?: UnitTreeNode[] };
+
+/** Árvore Cliente › Empresa › Loja: marcar a empresa marca todas as lojas dela. */
+function buildUnitTree(units: PanelOptions['units']): UnitTreeNode[] {
+  const clients = new Map<string, Map<string, { name: string; units: PanelOptions['units'] }>>();
+  for (const u of units.filter((x) => x.active)) {
+    const client = u.clientName ?? 'Sem cliente';
+    const companyKey = u.companyId ?? `sem-${client}`;
+    if (!clients.has(client)) clients.set(client, new Map());
+    const companies = clients.get(client)!;
+    if (!companies.has(companyKey)) companies.set(companyKey, { name: u.companyName ?? client, units: [] });
+    companies.get(companyKey)!.units.push(u);
+  }
+  const leaf = (u: PanelOptions['units'][number]): UnitTreeNode => ({ title: `${u.code} · ${u.name}`, value: u.id, key: u.id });
+  return [...clients.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))
+    .map(([client, companies]) => {
+      const list = [...companies.entries()];
+      const total = list.reduce((n, [, c]) => n + c.units.length, 0);
+      // Cliente com uma empresa só (ex.: as do Simples): as lojas ficam direto embaixo do cliente.
+      const children =
+        list.length === 1
+          ? list[0][1].units.map(leaf)
+          : list
+              .sort(([, a], [, b]) => a.name.localeCompare(b.name, 'pt-BR'))
+              .map(([id, c]) => ({ title: `${c.name} (${c.units.length})`, value: `co:${id}`, key: `co:${id}`, children: c.units.map(leaf) }));
+      return { title: `${client} (${total})`, value: `cl:${client}`, key: `cl:${client}`, children };
+    });
 }
 
 function NewDeliveryModal({
@@ -766,14 +804,15 @@ function NewDeliveryModal({
   defaultCompetence: Competence;
   saving: boolean;
   onClose: () => void;
-  onSubmit: (v: NewDeliveryInput) => Promise<void>;
+  onSubmit: (v: NewDeliveryBatchInput) => Promise<void>;
 }) {
   const [form] = Form.useForm<NewDeliveryForm>();
-  const unitId = Form.useWatch('unitId', form);
+  const unitIds = Form.useWatch('unitIds', form) ?? [];
   const typeId = Form.useWatch('obligationTypeId', form);
   const comp = Form.useWatch('competence', form);
   const type = options.obligationTypes.find((t) => t.id === typeId);
   const competence = comp ? { month: comp.month() + 1, year: comp.year() } : null;
+  const single = unitIds.length === 1 ? unitIds[0] : null;
 
   // Vencimento sugerido pela regra sempre que obrigação ou competência mudam.
   useEffect(() => {
@@ -782,54 +821,74 @@ function NewDeliveryModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typeId, comp?.valueOf()]);
 
-  // Responsável sugerido: o do estabelecimento.
+  // Uma loja só: sugere a responsável dela.
   useEffect(() => {
-    const u = options.units.find((x) => x.id === unitId);
-    if (u) form.setFieldValue('assigneeId', u.responsibleId ?? null);
-  }, [unitId, options.units, form]);
+    const u = options.units.find((x) => x.id === single);
+    if (u) form.setFieldValue('assigneeId', u.responsibleId ?? undefined);
+  }, [single, options.units, form]);
 
-  const unitGroups = useMemo(() => {
-    const map = new Map<string, { label: string; options: { value: string; label: string }[] }>();
-    for (const u of options.units.filter((x) => x.active)) {
-      const g = u.clientName ?? 'Sem cliente';
-      if (!map.has(g)) map.set(g, { label: g, options: [] });
-      map.get(g)!.options.push({ value: u.id, label: `${u.code} · ${u.name}` });
-    }
-    return [...map.values()];
-  }, [options.units]);
-
-  const assignees = options.assignees.filter((a) => !unitId || a.unitIds.includes(unitId));
+  const tree = useMemo(() => buildUnitTree(options.units), [options.units]);
+  const companiesPicked = useMemo(() => {
+    const set = new Set(options.units.filter((u) => unitIds.includes(u.id)).map((u) => u.companyName ?? u.clientName));
+    return [...set].filter(Boolean) as string[];
+  }, [unitIds, options.units]);
+  const assigneeId = Form.useWatch('assigneeId', form);
+  const chosen = options.assignees.find((a) => a.id === assigneeId);
+  const withoutAccess = chosen ? unitIds.filter((id) => !chosen.unitIds.includes(id)).length : 0;
 
   return (
     <Modal
       open={open}
       title="Nova entrega"
-      okText="Criar entrega"
+      okText={unitIds.length > 1 ? `Criar ${unitIds.length} entregas` : 'Criar entrega'}
       cancelText="Cancelar"
       onCancel={onClose}
       onOk={() => form.submit()}
       confirmLoading={saving}
       destroyOnHidden
+      width={600}
     >
       <Form<NewDeliveryForm>
         form={form}
         layout="vertical"
         preserve={false}
-        initialValues={{ competence: dayjs(`${defaultCompetence.year}-${String(defaultCompetence.month).padStart(2, '0')}-01`) }}
+        initialValues={{ unitIds: [], competence: dayjs(`${defaultCompetence.year}-${String(defaultCompetence.month).padStart(2, '0')}-01`) }}
         onFinish={(v) =>
           onSubmit({
-            unitId: v.unitId,
+            unitIds: v.unitIds,
             obligationTypeId: v.obligationTypeId,
             month: v.competence.month() + 1,
             year: v.competence.year(),
             dueDate: v.dueDate ? v.dueDate.format('YYYY-MM-DD') : null,
-            assigneeId: v.assigneeId ?? null,
+            // vazio = responsável padrão de cada loja
+            ...(v.assigneeId ? { assigneeId: v.assigneeId } : {}),
             notes: v.notes?.trim() || null,
           })
         }
       >
-        <Form.Item name="unitId" label="Estabelecimento" rules={[{ required: true, message: 'Escolha o estabelecimento' }]}>
-          <Select showSearch optionFilterProp="label" placeholder="Escolha" options={unitGroups} />
+        <Form.Item
+          name="unitIds"
+          label="Estabelecimentos"
+          rules={[{ required: true, type: 'array', min: 1, message: 'Escolha ao menos um estabelecimento' }]}
+          extra={
+            unitIds.length
+              ? `${unitIds.length} ${unitIds.length === 1 ? 'loja selecionada' : 'lojas selecionadas'}${companiesPicked.length ? ` · ${companiesPicked.slice(0, 3).join(', ')}${companiesPicked.length > 3 ? '…' : ''}` : ''}`
+              : 'Marque uma empresa para pegar todas as lojas dela, ou escolha as lojas uma a uma.'
+          }
+        >
+          <TreeSelect
+            treeData={tree}
+            treeCheckable
+            showCheckedStrategy={TreeSelect.SHOW_CHILD}
+            showSearch
+            treeNodeFilterProp="title"
+            placeholder="Busque ou marque empresas e lojas"
+            maxTagCount={3}
+            maxTagPlaceholder={(omitted) => `+${omitted.length}`}
+            allowClear
+            listHeight={340}
+            style={{ width: '100%' }}
+          />
         </Form.Item>
         <Form.Item name="obligationTypeId" label="Obrigação" rules={[{ required: true, message: 'Escolha a obrigação' }]}>
           <Select showSearch optionFilterProp="label" placeholder="Escolha" options={options.obligationTypes.map((t) => ({ value: t.id, label: t.name }))} />
@@ -851,8 +910,22 @@ function NewDeliveryModal({
             </Form.Item>
           </Col>
         </Row>
-        <Form.Item name="assigneeId" label="Responsável" extra="Só aparecem pessoas com acesso ao estabelecimento.">
-          <Select allowClear placeholder="Sem responsável" options={assignees.map((a) => ({ value: a.id, label: a.name }))} />
+        <Form.Item
+          name="assigneeId"
+          label="Responsável"
+          extra={
+            withoutAccess
+              ? `${chosen!.name} ainda não tem acesso a ${withoutAccess === 1 ? '1 dessas lojas' : `${withoutAccess} dessas lojas`}: o acesso é liberado ao criar.`
+              : 'Vazio = a responsável padrão de cada loja.'
+          }
+        >
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="Responsável padrão de cada loja"
+            options={options.assignees.map((a) => ({ value: a.id, label: a.name }))}
+          />
         </Form.Item>
         <Form.Item name="notes" label="Observação">
           <Input.TextArea rows={2} maxLength={1000} placeholder="Opcional" />

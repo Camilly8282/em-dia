@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { PanelApi } from '../models/api';
-import type { Competence, DeliveryStatus, ListStatus, NewDeliveryInput } from '../models/types';
+import type { Competence, DeliveryStatus, ListStatus, NewDeliveryInput, NewDeliveryBatchInput } from '../models/types';
 
 export interface PanelFilters {
   clientId?: string;
@@ -104,6 +104,7 @@ export function usePanelController() {
       onSuccess: invalidate,
     }),
     create: useMutation({ mutationFn: (b: NewDeliveryInput) => PanelApi.create(b), onSuccess: invalidate }),
+    createBatch: useMutation({ mutationFn: (b: NewDeliveryBatchInput) => PanelApi.createBatch(b), onSuccess: invalidate }),
     generate: useMutation({
       mutationFn: (b: { month: number; year: number; dryRun: boolean }) => PanelApi.generate(b),
       onSuccess: (r) => (r.created ? invalidate() : undefined),
